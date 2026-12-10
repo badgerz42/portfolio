@@ -7,14 +7,19 @@ type ReelManifest = { duration: number; shots: ReelShot[] };
 /** The hero reel. Reports which project is on screen (from reel.json) so the HUD can name it. */
 export function HeroReel({
   sectionRef,
-  onShotChange
+  paused = false,
+  onPlay,
+  onShotChange,
+  onProgressChange
 }: {
   sectionRef: React.RefObject<HTMLElement | null>;
+  paused?: boolean;
+  onPlay?: () => void;
   onShotChange?: (shot: ReelShot) => void;
+  onProgressChange?: (progress: number) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [isPlaying, setIsPlaying] = useState(!reducedMotion);
+  const [hasActivated, setHasActivated] = useState(() => !paused);
   const [manifest, setManifest] = useState<ReelManifest | null>(null);
   // The hand-drawn doodle montage (scripts/build-doodle-reel.py) is the hero. Alternates:
   // `?reel=collage` (scripts/build-collage-reel.py) and `?reel=classic` (plain reel).
@@ -26,6 +31,10 @@ export function HeroReel({
   const poster = assetPath(`assets/generated/reel/${variant}-poster.jpg`);
 
   useEffect(() => {
+    if (!paused) setHasActivated(true);
+  }, [paused]);
+
+  useEffect(() => {
     fetch(assetPath(`assets/generated/reel/${variant}.json`))
       .then((response) => (response.ok ? response.json() : null))
       .then((data: ReelManifest | null) => setManifest(data))
@@ -34,26 +43,37 @@ export function HeroReel({
 
   // Track the shot under the playhead; report only when it changes.
   useEffect(() => {
-    if (!manifest || !onShotChange) return undefined;
+    if (!manifest || (!onShotChange && !onProgressChange)) return undefined;
     let last = -1;
     const update = () => {
-      const time = videoRef.current?.currentTime ?? 0;
-      const index = Math.max(0, manifest.shots.findIndex((shot) => time >= shot.start && time < shot.end));
-      if (index !== last) {
-        last = index;
-        onShotChange(manifest.shots[index]);
+      const video = videoRef.current;
+      const time = video?.currentTime ?? 0;
+      const duration = video?.duration || manifest.duration || 1;
+      if (onProgressChange) {
+        onProgressChange(Math.max(0, Math.min(1, time / duration)));
+      }
+      if (onShotChange) {
+        const index = Math.max(0, manifest.shots.findIndex((shot) => time >= shot.start && time < shot.end));
+        if (index !== last) {
+          last = index;
+          onShotChange(manifest.shots[index]);
+        }
       }
     };
     update();
-    const interval = window.setInterval(update, 120);
+    const interval = window.setInterval(update, 160);
     return () => window.clearInterval(interval);
-  }, [manifest, onShotChange, isPlaying]);
+  }, [manifest, onShotChange, onProgressChange, hasActivated]);
 
-  // Only decode video while the hero is on screen.
+  // Only decode video while the hero is on screen and not paused.
   useEffect(() => {
     const video = videoRef.current;
     const section = sectionRef.current;
-    if (!isPlaying || !video || !section) return undefined;
+    if (!hasActivated || !video || !section) return undefined;
+    if (paused) {
+      video.pause();
+      return undefined;
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) void video.play().catch(() => undefined);
       else video.pause();
@@ -61,18 +81,25 @@ export function HeroReel({
     observer.observe(section);
     void video.play().catch(() => undefined);
     return () => observer.disconnect();
-  }, [isPlaying, sectionRef]);
+  }, [hasActivated, paused, sectionRef]);
 
   return (
-    <div className="hero-reel" aria-hidden={isPlaying ? true : undefined}>
-      {isPlaying ? (
-        <video ref={videoRef} className="hero-reel__video" src={source} poster={poster} muted loop playsInline autoPlay preload="auto" />
+    <div className="hero-reel" aria-hidden={hasActivated ? true : undefined}>
+      {hasActivated ? (
+        <video ref={videoRef} className="hero-reel__video" src={source} poster={poster} muted loop playsInline autoPlay={!paused} preload="metadata" />
       ) : (
-        <img className="hero-reel__video" src={poster} alt="" />
+        <img className="hero-reel__video" src={poster} alt="" fetchPriority="high" />
       )}
       <div className="hero-reel__shade" />
-      {!isPlaying ? (
-        <button className="hero-reel__play" type="button" onClick={() => setIsPlaying(true)}>
+      {!hasActivated ? (
+        <button
+          className="hero-reel__play"
+          type="button"
+          onClick={() => {
+            setHasActivated(true);
+            onPlay?.();
+          }}
+        >
           &gt; PLAY REEL_
         </button>
       ) : null}

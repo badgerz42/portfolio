@@ -35,7 +35,7 @@ const navLinks: Array<{ href: string; label: string; section: HomeSection }> = [
   { href: homeSectionHref('work'), label: 'Work', section: 'work' },
   { href: homeSectionHref('process'), label: 'Process', section: 'process' },
   ...(articles.length > 0 ? [{ href: homeSectionHref('articles'), label: 'Articles', section: 'articles' as HomeSection }] : []),
-  { href: pageHref('about'), label: 'About', section: 'about' },
+  { href: homeSectionHref('about'), label: 'About', section: 'about' },
   { href: homeSectionHref('contact'), label: 'Contact', section: 'contact' }
 ];
 
@@ -146,9 +146,17 @@ function useRouteMetadata(metadata: RouteMetadata) {
 
 function SiteNav({ activeSection }: { activeSection?: HomeSection }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 24);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className={`site-nav${isMenuOpen ? ' site-nav--open' : ''}`}>
+    <header className={`site-nav${isScrolled ? ' site-nav--scrolled' : ''}${isMenuOpen ? ' site-nav--open' : ''}`}>
       <a className="site-nav__brand" href={homeHref}>
         <span>VLAD MAFTEI</span>
         <small><b>VFX</b><b>/</b><b>3D</b><b>/</b><b>AI</b></small>
@@ -271,6 +279,8 @@ function useActiveHomeBunny(): ActiveBunny {
 function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
   const [nowPlaying, setNowPlaying] = useState<ReelShot | null>(null);
+  const [reelPaused, setReelPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [reelProgress, setReelProgress] = useState(0);
   const activeBunny = useActiveHomeBunny();
   const activeSection = useActiveHomeSection();
   const breakdownProject = projects.find((project) => project.breakdown?.length);
@@ -283,14 +293,34 @@ function HomePage() {
       <section className="hero" ref={heroRef} aria-labelledby="hero-title">
         {/* The reel owns the first screen; only faint camera-style readouts sit on it. */}
         <div className="hero-stage">
-          <HeroReel sectionRef={heroRef} onShotChange={setNowPlaying} />
+          <HeroReel
+            sectionRef={heroRef}
+            paused={reelPaused}
+            onPlay={() => setReelPaused(false)}
+            onShotChange={setNowPlaying}
+            onProgressChange={setReelProgress}
+          />
           <div className="hero-hud">
             <div className="hero-hud__lines">
               <NowPlaying shot={nowPlaying} />
               <HeroTerminalLine />
             </div>
-            <div className="hero-hud__meta" aria-hidden="true">
-              <span>REEL / 2025—2026</span>
+            <div className="hero-hud__meta">
+              <div className="hero-hud__controls">
+                <span className="hero-hud__label">REEL / 2025—2026</span>
+                <button
+                  type="button"
+                  className="hero-reel__toggle"
+                  aria-pressed={reelPaused}
+                  aria-label={reelPaused ? 'Resume hero reel' : 'Pause hero reel'}
+                  onClick={() => setReelPaused((current) => !current)}
+                >
+                  {reelPaused ? '[PLAY]' : '[PAUSE]'}
+                </button>
+              </div>
+              <div className="hero-reel__progress" aria-hidden="true">
+                <span style={{ transform: `scaleX(${reelProgress})` }} />
+              </div>
             </div>
           </div>
         </div>
@@ -379,6 +409,29 @@ function HomePage() {
         </SectionHeader>
         <ContactBlock />
       </section>
+
+      <footer className="site-footer">
+        <div className="site-footer__credits">
+          <span>_SELECTED CREDITS</span>
+          <p>StaticVFX · Medify · Framebreed · INDG / Philips</p>
+        </div>
+        <div className="site-footer__meta">
+          <span>Vlad Maftei — Bucharest / Remote</span>
+          <nav aria-label="Footer links">
+            <a href={pageHref('about')}>Full profile</a>
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+            <a
+              href={homeHref}
+              onClick={(event) => {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              ^ TOP
+            </a>
+          </nav>
+        </div>
+      </footer>
     </>
   );
 }
@@ -390,9 +443,10 @@ export function App() {
   const article = route.type === 'article' ? getArticle(route.slug) : undefined;
   const page = route.type === 'page' ? getPage(route.slug) : undefined;
   const project = route.type === 'project' ? getProject(route.slug) : undefined;
-  const projectIndex = project ? projects.findIndex((candidate) => candidate.slug === project.slug) : -1;
-  const previousProject = projectIndex >= 0 ? projects[(projectIndex - 1 + projects.length) % projects.length] : undefined;
-  const nextProject = projectIndex >= 0 ? projects[(projectIndex + 1) % projects.length] : undefined;
+  const orderedProjects = [...featuredProjects, ...archiveProjects];
+  const projectIndex = project ? orderedProjects.findIndex((candidate) => candidate.slug === project.slug) : -1;
+  const previousProject = projectIndex >= 0 ? orderedProjects[(projectIndex - 1 + orderedProjects.length) % orderedProjects.length] : undefined;
+  const nextProject = projectIndex >= 0 ? orderedProjects[(projectIndex + 1) % orderedProjects.length] : undefined;
   const defaultImage = 'assets/share/vladmaftei-share.jpg';
   const metadata: RouteMetadata = project
     ? {

@@ -82,26 +82,32 @@ export function AsciiBunny({ variant = 'hero' }: AsciiBunnyProps) {
       const maxFollow = Math.max(0, section.offsetHeight - bunnyBounds.height - 180);
 
       targetY = Math.min(maxFollow, Math.max(0, visibleFollowPoint));
+      if (!frame && Math.abs(targetY - currentY) >= 0.25) {
+        frame = window.requestAnimationFrame(followScroll);
+      }
     };
 
     const followScroll = () => {
+      frame = 0;
       const bunny = bunnyRef.current;
-      updateTarget();
-      currentY += (targetY - currentY) * 0.11;
+      const delta = targetY - currentY;
+      currentY = Math.abs(delta) < 0.25 ? targetY : currentY + delta * 0.14;
 
       if (bunny) {
         bunny.style.setProperty('--bunny-follow-y', `${currentY.toFixed(2)}px`);
       }
 
-      frame = window.requestAnimationFrame(followScroll);
+      if (Math.abs(targetY - currentY) >= 0.25) {
+        frame = window.requestAnimationFrame(followScroll);
+      }
     };
 
-    followScroll();
+    updateTarget();
     window.addEventListener('scroll', updateTarget, { passive: true });
     window.addEventListener('resize', updateTarget);
 
     return () => {
-      window.cancelAnimationFrame(frame);
+      if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', updateTarget);
       window.removeEventListener('resize', updateTarget);
     };

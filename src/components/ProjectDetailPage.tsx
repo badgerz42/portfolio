@@ -64,13 +64,30 @@ export function ProjectDetailPage({
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
   const gallery = project.gallery?.length ? project.gallery : [project.cover];
   const videos = project.videos ?? [];
-  // Role and tags overlap ("ANIMATION / RENDERING" in both), so split and dedupe case-insensitively.
+  // Role and tags overlap ("CREATURE ANIMATION" vs "Creature" / "Animation"), so keep distinct items only.
+  const roleParts = (project.role ?? '')
+    .split('/')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const roleWords = new Set(
+    roleParts
+      .join(' ')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((word) => word.length > 1)
+  );
+  const extraTags = (project.tags ?? [])
+    .map((item) => item.trim())
+    .filter((item) => {
+      if (!item || item.toLowerCase() === 'latest') return false;
+      const words = item.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 1);
+      return words.length === 0 || !words.every((word) => roleWords.has(word));
+    });
   const meta = [...new Map(
-    [project.year, ...(project.role ?? '').split('/'), ...(project.tags ?? [])]
-      .map((item) => item?.trim())
+    [project.year, ...roleParts, ...extraTags]
       .filter((item): item is string => Boolean(item))
       .map((item) => [item.toLowerCase(), item] as const)
-  ).values()].slice(0, 8);
+  ).values()].slice(0, 6);
   const slug = project.slug ?? '';
   useReveal(slug);
   const terminalLines = [
@@ -112,9 +129,13 @@ export function ProjectDetailPage({
     <article className={`content-page project-detail-page${isArticleLayout ? ' project-detail-page--article' : ''}${isTextHidden ? ' project-detail-page--text-hidden' : ''}`}>
       <nav className="content-nav" aria-label="Project navigation">
         <a href={homeHref}>&lt; HOME</a>
+        <span className="content-nav__sep" aria-hidden="true">/</span>
         <a href={homeSectionHref('work')}>WORK</a>
         {project.sourceUrl ? (
-          <a href={project.sourceUrl} target="_blank" rel="noreferrer">{project.sourceLabel ?? 'ARTSTATION'}</a>
+          <>
+            <span className="content-nav__sep" aria-hidden="true">/</span>
+            <a href={project.sourceUrl} target="_blank" rel="noreferrer">{project.sourceLabel ?? 'ARTSTATION'}</a>
+          </>
         ) : null}
       </nav>
 

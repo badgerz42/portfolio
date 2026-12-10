@@ -29,6 +29,14 @@ const tileAt = (index: number, count: number) => {
 const matches = (project: PortfolioProject, filter: ProjectKind | 'all') => filter === 'all' || Boolean(project.kind?.includes(filter));
 const kindLabel = (project: PortfolioProject) => (project.kind ?? []).filter((kind) => kind !== 'code').join(' / ').toUpperCase();
 
+function projectBadges(project: PortfolioProject): string[] {
+  const badges: string[] = [];
+  if (project.breakdown?.length) badges.push('BREAKDOWN');
+  if (project.turntables?.length) badges.push('360°');
+  if (project.videos?.length) badges.push(project.layout === 'article' ? 'FILM' : 'VIDEO');
+  return badges.slice(0, 2);
+}
+
 const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -76,22 +84,24 @@ function HoverLoop({ slug, active }: { slug: string; active: boolean }) {
   );
 }
 
-function WorkTile({ project, index, count, dimmed }: { project: PortfolioProject; index: number; count: number; dimmed: boolean }) {
+function WorkTile({ project, index, count, immediate }: { project: PortfolioProject; index: number; count: number; immediate?: boolean }) {
   const [active, setActive] = useState(false);
   const slug = slugOf(project);
   const tile = tileAt(index, count);
   const lead = tile === 'lead';
+  const badges = projectBadges(project);
 
   return (
     <article
-      className={`work-tile work-tile--${tile}${dimmed ? ' is-dimmed' : ''}`}
+      className={`work-tile work-tile--${tile}`}
       data-reveal
+      data-revealed={immediate ? '' : undefined}
       onPointerEnter={() => setActive(true)}
       onPointerLeave={() => setActive(false)}
       onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
     >
-      <a href={projectHref(slug)} tabIndex={dimmed ? -1 : undefined} aria-describedby={`work-desc-${slug}`}>
+      <a href={projectHref(slug)} aria-describedby={`work-desc-${slug}`}>
         <div className="work-tile__media" style={{ viewTransitionName: viewTransitionName(slug) }}>
           <ProjectThumb
             slug={slug}
@@ -102,6 +112,11 @@ function WorkTile({ project, index, count, dimmed }: { project: PortfolioProject
           />
           <HoverLoop slug={slug} active={active} />
         </div>
+        {badges.length > 0 ? (
+          <div className="work-tile__badges" aria-hidden="true">
+            {badges.map((badge) => <span key={badge}>{badge}</span>)}
+          </div>
+        ) : null}
         <div className="work-tile__info">
           <span className="work-tile__index">_{String(index + 1).padStart(2, '0')}</span>
           <h3>{project.title}</h3>
@@ -114,18 +129,35 @@ function WorkTile({ project, index, count, dimmed }: { project: PortfolioProject
 }
 
 /** Terminal-style `ls -la` list with an image preview that trails the cursor. */
-function ArchiveList({ projects, filter, startIndex }: { projects: PortfolioProject[]; filter: ProjectKind | 'all'; startIndex: number }) {
+function ArchiveList({
+  projects,
+  filter,
+  startIndex,
+  isLead
+}: {
+  projects: PortfolioProject[];
+  filter: ProjectKind | 'all';
+  startIndex: number;
+  isLead?: boolean;
+}) {
   const previewRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef({ x: 0, y: 0, initialized: false });
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
     const preview = previewRef.current;
-    if (!preview || !canHover()) return undefined;
+    if (!preview || !hovered || !canHover()) return undefined;
     let frame = 0;
-    const position = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    const position = {
+      x: pointerRef.current.x,
+      y: pointerRef.current.y,
+      targetX: pointerRef.current.x,
+      targetY: pointerRef.current.y
+    };
     const onMove = (event: PointerEvent) => {
       position.targetX = event.clientX;
       position.targetY = event.clientY;
+      pointerRef.current = { x: event.clientX, y: event.clientY, initialized: true };
     };
     const tick = () => {
       position.x += (position.targetX - position.x) * 0.18;
@@ -133,23 +165,33 @@ function ArchiveList({ projects, filter, startIndex }: { projects: PortfolioProj
       preview.style.transform = `translate3d(${position.x + 28}px, ${position.y - 90}px, 0)`;
       frame = window.requestAnimationFrame(tick);
     };
+    if (pointerRef.current.initialized) {
+      preview.style.transform = `translate3d(${position.x + 28}px, ${position.y - 90}px, 0)`;
+    }
     window.addEventListener('pointermove', onMove, { passive: true });
     frame = window.requestAnimationFrame(tick);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [hovered]);
 
   const visible = projects.filter((project) => matches(project, filter));
+  if (visible.length === 0) return null;
 
   return (
-    <div className="archive" data-reveal>
+    <div className={`archive${isLead ? ' archive--lead' : ''}`} data-reveal data-revealed={filter !== 'all' ? '' : undefined}>
       <div className="archive__head" aria-hidden="true">
         <span>$ ls -la ./archive</span>
         <span>{visible.length} entr{visible.length === 1 ? 'y' : 'ies'}</span>
       </div>
-      <ul className="archive__list" onPointerLeave={() => setHovered(null)}>
+      <ul
+        className="archive__list"
+        onPointerMove={(event) => {
+          pointerRef.current = { x: event.clientX, y: event.clientY, initialized: true };
+        }}
+        onPointerLeave={() => setHovered(null)}
+      >
         {projects.map((project, index) => {
           const slug = slugOf(project);
           const hidden = !matches(project, filter);
@@ -158,12 +200,15 @@ function ArchiveList({ projects, filter, startIndex }: { projects: PortfolioProj
               <a
                 className="archive__row"
                 href={projectHref(slug)}
-                onPointerEnter={() => setHovered(slug)}
+                onPointerEnter={(event) => {
+                  pointerRef.current = { x: event.clientX, y: event.clientY, initialized: true };
+                  setHovered(slug);
+                }}
                 onFocus={() => setHovered(slug)}
                 onBlur={() => setHovered(null)}
               >
                 <span className="archive__index">_{String(startIndex + index + 1).padStart(2, '0')}</span>
-                <span className="archive__year">{project.year ?? '----'}</span>
+                <span className="archive__year">{project.year ?? '—'}</span>
                 <span className="archive__thumb" aria-hidden="true">
                   <img src={projectThumb(slug).fallback} alt="" loading="lazy" decoding="async" />
                 </span>
@@ -177,15 +222,12 @@ function ArchiveList({ projects, filter, startIndex }: { projects: PortfolioProj
         })}
       </ul>
       <div className={`archive__preview${hovered ? ' is-visible' : ''}`} ref={previewRef} aria-hidden="true">
-        {projects.map((project) => {
-          const slug = slugOf(project);
-          return (
-            <div className={`archive__preview-frame${hovered === slug ? ' is-active' : ''}`} key={slug}>
-              <img src={projectThumb(slug).fallback} alt="" loading="lazy" decoding="async" />
-              {hovered === slug ? <video src={projectLoop(slug)} muted loop playsInline autoPlay /> : null}
-            </div>
-          );
-        })}
+        {hovered ? (
+          <div className="archive__preview-frame is-active" key={hovered}>
+            <img src={projectThumb(hovered).fallback} alt="" decoding="async" />
+            <video src={projectLoop(hovered)} muted loop playsInline autoPlay />
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -193,7 +235,10 @@ function ArchiveList({ projects, filter, startIndex }: { projects: PortfolioProj
 
 export function WorkShowcase({ featured, archive }: { featured: PortfolioProject[]; archive: PortfolioProject[] }) {
   const [filter, setFilter] = useState<ProjectKind | 'all'>('all');
-  const matchingCount = [...featured, ...archive].filter((project) => matches(project, filter)).length;
+  const [hasFiltered, setHasFiltered] = useState(false);
+  const visibleFeatured = filter === 'all' ? featured : featured.filter((project) => matches(project, filter));
+  const visibleArchive = archive.filter((project) => matches(project, filter));
+  const matchingCount = visibleFeatured.length + visibleArchive.length;
 
   return (
     <div className="work-showcase">
@@ -204,7 +249,10 @@ export function WorkShowcase({ featured, archive }: { featured: PortfolioProject
             type="button"
             key={item.kind}
             aria-pressed={filter === item.kind}
-            onClick={() => setFilter(item.kind)}
+            onClick={() => {
+              setFilter(item.kind);
+              setHasFiltered(true);
+            }}
           >
             --{item.label}
           </button>
@@ -212,13 +260,28 @@ export function WorkShowcase({ featured, archive }: { featured: PortfolioProject
         <span className="work-filters__count" aria-live="polite">{matchingCount} match{matchingCount === 1 ? '' : 'es'}</span>
       </div>
 
-      <div className="work-bento">
-        {featured.map((project, index) => (
-          <WorkTile project={project} index={index} count={featured.length} dimmed={!matches(project, filter)} key={slugOf(project)} />
-        ))}
-      </div>
+      {visibleFeatured.length > 0 ? (
+        <div className="work-bento">
+          {visibleFeatured.map((project, index) => (
+            <WorkTile
+              project={project}
+              index={index}
+              count={visibleFeatured.length}
+              immediate={hasFiltered}
+              key={slugOf(project)}
+            />
+          ))}
+        </div>
+      ) : null}
 
-      {archive.length > 0 ? <ArchiveList projects={archive} filter={filter} startIndex={featured.length} /> : null}
+      {archive.length > 0 ? (
+        <ArchiveList
+          projects={archive}
+          filter={filter}
+          startIndex={visibleFeatured.length}
+          isLead={visibleFeatured.length === 0}
+        />
+      ) : null}
     </div>
   );
 }

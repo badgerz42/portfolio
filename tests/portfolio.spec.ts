@@ -35,22 +35,26 @@ test('work section leads with a featured grid, an archive list, and discipline f
 
   await page.getByRole('button', { name: '--product', exact: true }).click();
   await expect(page.getByRole('button', { name: '--product', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.work-tile.is-dimmed')).toHaveCount(9);
+  await expect(page.locator('.work-bento .work-tile')).toHaveCount(0);
+  await expect(page.locator('.archive--lead')).toHaveCount(1);
   await expect(page.locator('.archive__list li:not([hidden])')).toHaveCount(2);
 
   await page.getByRole('button', { name: '--all', exact: true }).click();
-  await expect(page.locator('.work-tile.is-dimmed')).toHaveCount(0);
+  await expect(page.locator('.work-bento .work-tile')).toHaveCount(9);
   await expect(page.locator('.archive__list li:not([hidden])')).toHaveCount(8);
 });
 
 test('home navigation marks the section currently crossing the viewport', async ({ page }) => {
   await page.goto('/');
 
+  await expect(page.locator('#main-navigation a[href="/#about"]')).toHaveText('About');
   await page.locator('#process').scrollIntoViewIfNeeded();
+  await expect(page.locator('.site-nav')).toHaveClass(/site-nav--scrolled/);
   await expect(page.locator('#main-navigation a[href="/#process"]')).toHaveClass(/is-active/);
 
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await expect(page.locator('#main-navigation a[href="/#contact"]')).toHaveClass(/is-active/);
+  await expect(page.locator('.site-footer')).toContainText('StaticVFX');
 });
 
 test('clean project routes have specific metadata and return to the work archive', async ({ page }) => {
@@ -183,9 +187,9 @@ test('project dossiers expose sticky contents and deliberate previous-next exits
     await expect(contents.getByRole('link')).toHaveCount(4);
   }
 
-  await expect(page.locator('.project-exit-nav__previous')).toHaveAttribute('href', '/projects/polar-bear-walk/');
+  await expect(page.locator('.project-exit-nav__previous')).toHaveAttribute('href', '/projects/night-of-the-living-dead-ltx-contest/');
   await expect(page.locator('.project-exit-nav__archive')).toHaveAttribute('href', '/#work');
-  await expect(page.locator('.project-exit-nav__next')).toHaveAttribute('href', '/projects/night-of-the-living-dead-ltx-contest/');
+  await expect(page.locator('.project-exit-nav__next')).toHaveAttribute('href', '/projects/cat-walkman/');
 });
 
 test('project images remain contained within the viewport height', async ({ page }) => {
@@ -314,7 +318,7 @@ test('F1R live video case study leads with the film and documents the pipeline',
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
   }
   await expect(page.locator('.content-video__poster')).toHaveCount(1);
-  await expect(page.locator('.project-exit-nav__previous')).toHaveAttribute('href', '/projects/night-of-the-living-dead-ltx-contest/');
+  await expect(page.locator('.project-exit-nav__previous')).toHaveAttribute('href', '/projects/dark-forest/');
 });
 
 test('Dark Forest page has draggable turntables and an inline pass breakdown', async ({ page }) => {
@@ -444,11 +448,24 @@ test('switching work filters never hides tiles that match', async ({ page }, tes
   for (const filter of ['--ai', '--3d', '--product', '--vfx', '--all', '--ai', '--all']) {
     await page.getByRole('button', { name: filter, exact: true }).click();
     await page.waitForTimeout(300);
-    const hidden = await page.locator('.work-tile:not(.is-dimmed)').evaluateAll((tiles) =>
+    const hidden = await page.locator('.work-tile').evaluateAll((tiles) =>
       tiles.filter((tile) => getComputedStyle(tile).clipPath.includes('100%')).length);
     expect(hidden, `visible tiles clipped away after ${filter}`).toBe(0);
   }
-  await expect(page.locator('.work-tile.is-dimmed')).toHaveCount(0);
+  await expect(page.locator('.work-tile')).toHaveCount(9);
+  await expect(page.locator('.work-tile').first().locator('.work-tile__badges')).toContainText('BREAKDOWN');
+});
+
+test('hero reel toggle pauses and resumes playback', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.locator('.hero-reel__toggle');
+  await expect(toggle).toBeVisible();
+  const initial = await toggle.getAttribute('aria-pressed');
+  const next = initial === 'true' ? 'false' : 'true';
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', next);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', initial!);
 });
 
 test('the TAVI page shows the film, turntables, a layer slider and its making-of clips', async ({ page, request }) => {

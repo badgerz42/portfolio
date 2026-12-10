@@ -41,7 +41,13 @@ export function ContentPage({ document }: { document: ContentDocument }) {
     <article className={`content-page content-page--${document.kind}`}>
       <nav className="content-nav" aria-label="Content navigation">
         <a href={homeHref}>&lt; HOME</a>
-        {document.kind === 'article' ? <a href={homeSectionHref('articles')}>ARTICLES</a> : null}
+        {document.kind === 'article' ? (
+          <>
+            <span className="content-nav__sep" aria-hidden="true">/</span>
+            <a href={homeSectionHref('articles')}>ARTICLES</a>
+          </>
+        ) : null}
+        <span className="content-nav__sep" aria-hidden="true">/</span>
         <a href={homeSectionHref('work')}>WORK</a>
       </nav>
 

@@ -33,6 +33,7 @@ export function NowPlaying({ shot }: { shot: ReelShot | null }) {
       <span className="now-playing__prompt" aria-hidden="true">$ now_playing: </span>
       <span className="now-playing__title" aria-hidden="true">{title.slice(0, typed)}</span>
       <i aria-hidden="true">{typed < title.length ? '_' : ''}</i>
+      {typed >= title.length ? <span className="now-playing__arrow" aria-hidden="true"> -&gt;</span> : null}
     </a>
   );
 }
