@@ -148,14 +148,14 @@ const coverOf = (slug) => projects.find((project) => project.slug === slug)?.cov
 // `slug` ties each shot to its project so the site can caption what's on screen (reel.json).
 const reel = [
   // Only recent work: 2025-2026, plus Trips (2024).
-  { slug: 'rewind-fish', tools: ['MiniMax H3', 'FlashVSR'], clip: REWIND, start: 5.5, duration: 2, focus: { x: 0.5, y: 0.42, zoom: 1 } },
+  { slug: 'rewind-fish', tools: ['Generative video'], clip: REWIND, start: 5.5, duration: 2, focus: { x: 0.5, y: 0.42, zoom: 1 } },
   { slug: 'polar-bear-walk', tools: ['MiniMax H3', 'Blender', 'LTX-2.5'], clip: POLAR_BEAR, start: 3, duration: 2 },
   { slug: 'f1r-live-video', tools: ['LTX-2.3', 'Pi3X point cloud'], clip: F1R_LIVE, start: 149, duration: 1.8 },
   // Reframed so the boy and his lantern sit in the middle of the hero's open area, clear of the title.
   { slug: 'dark-forest', tools: ['Hunyuan3D', 'Kimodo', 'Blender'], clip: DARK_FOREST, start: 10, duration: 1.8, focus: { x: 0.35, y: 0.6, zoom: 1.65, at: 0.58, atSmall: 0.5 } },
   { slug: 'biotechglitch-neopop', tools: ['MiniMax H3', 'Stable Audio 3'], clip: BIOTECHGLITCH, start: 1.6, duration: 1.6, focus: { x: 0.5, y: 0.36, zoom: 1 } },
   { slug: 'daft-punk-cover-art', still: coverOf('daft-punk-cover-art'), duration: 1.4 },
-  { slug: 'rewind-fish', tools: ['Ideogram 4.6', 'MiniMax H3'], clip: FISH_MAN, start: 5.2, duration: 1.6, focus: { x: 0.5, y: 0.36, zoom: 1 } },
+  { slug: 'rewind-fish', tools: ['Generative video'], clip: FISH_MAN, start: 5.2, duration: 1.6, focus: { x: 0.5, y: 0.36, zoom: 1 } },
   { slug: 'f1r-live-video', tools: ['LTX-2.3', 'Pi3X point cloud'], clip: F1R_LIVE, start: 166, duration: 1.8 },
   { slug: 'dark-forest', tools: ['MiniMax H3', 'DepthCrafter'], clip: DARK_FOREST_INK, start: 12, duration: 1.5 },
   { slug: 'cat-walkman', still: coverOf('cat-walkman'), duration: 1.4 },
