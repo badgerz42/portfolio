@@ -14,10 +14,12 @@ test('work section leads with a featured grid, an archive list, and discipline f
 
   const tiles = page.locator('.work-bento .work-tile');
   const rows = page.locator('.archive__list li');
-  await expect(tiles).toHaveCount(9);
+  await expect(tiles).toHaveCount(11);
   await expect(rows).toHaveCount(8);
   // Newest first, and the lead shape always goes to the first tile.
   await expect(tiles.locator('h3')).toHaveText([
+    'Rewind - Disco Fish',
+    'BioTechGlitch + Neopop',
     'Polar Bear Walk',
     'Dark Forest',
     'F1R - Fugi Live',
@@ -29,9 +31,8 @@ test('work section leads with a featured grid, an archive list, and discipline f
     'TAVI Medical Animation'
   ]);
   await expect(tiles.nth(0)).toHaveClass(/work-tile--lead/);
-  // Two tiles left after a full pattern share the last rows as leads.
+  // The pattern restarts after seven tiles, so the eighth is a lead again.
   await expect(tiles.nth(7)).toHaveClass(/work-tile--lead/);
-  await expect(tiles.nth(8)).toHaveClass(/work-tile--lead/);
 
   await page.getByRole('button', { name: '--product', exact: true }).click();
   await expect(page.getByRole('button', { name: '--product', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -40,7 +41,7 @@ test('work section leads with a featured grid, an archive list, and discipline f
   await expect(page.locator('.archive__list li:not([hidden])')).toHaveCount(2);
 
   await page.getByRole('button', { name: '--all', exact: true }).click();
-  await expect(page.locator('.work-bento .work-tile')).toHaveCount(9);
+  await expect(page.locator('.work-bento .work-tile')).toHaveCount(11);
   await expect(page.locator('.archive__list li:not([hidden])')).toHaveCount(8);
 });
 
@@ -289,7 +290,7 @@ test('featured tiles reveal full colour, copy, and motion on hover', async ({ pa
   await tile.hover();
   await expect(tile.locator('.work-tile__media img')).toHaveCSS('filter', 'none');
   await expect(tile.locator('.work-tile__info p')).toHaveCSS('opacity', '1');
-  await expect(tile.locator('video.work-loop')).toHaveAttribute('src', /\/assets\/generated\/loops\/polar-bear-walk\.mp4$/);
+  await expect(tile.locator('video.work-loop')).toHaveAttribute('src', /\/assets\/generated\/loops\/rewind-fish\.mp4$/);
 });
 
 test('videos precede gallery images and the text toggle reports its state', async ({ page }) => {
@@ -414,7 +415,7 @@ test('the polar bear page shows its final shot, inline media and the CG-to-foota
 test('the hero reel only features recent work (2025-2026 plus Trips)', async ({ request }) => {
   for (const file of ['reel.json', 'reel-collage.json', 'reel-doodle.json']) {
     const manifest = await (await request.get(`/assets/generated/reel/${file}`)).json();
-  const recent = ['polar-bear-walk', 'f1r-live-video', 'dark-forest', 'night-of-the-living-dead-ltx-contest', 'fugi-visualizer', 'cat-walkman', 'daft-punk-cover-art', 'trips'];
+  const recent = ['rewind-fish', 'biotechglitch-neopop', 'polar-bear-walk', 'f1r-live-video', 'dark-forest', 'night-of-the-living-dead-ltx-contest', 'fugi-visualizer', 'cat-walkman', 'daft-punk-cover-art', 'trips'];
     for (const shot of manifest.shots) expect(recent, shot.slug).toContain(shot.slug);
   }
 });
@@ -452,8 +453,8 @@ test('switching work filters never hides tiles that match', async ({ page }, tes
       tiles.filter((tile) => getComputedStyle(tile).clipPath.includes('100%')).length);
     expect(hidden, `visible tiles clipped away after ${filter}`).toBe(0);
   }
-  await expect(page.locator('.work-tile')).toHaveCount(9);
-  await expect(page.locator('.work-tile').first().locator('.work-tile__badges')).toContainText('BREAKDOWN');
+  await expect(page.locator('.work-tile')).toHaveCount(11);
+  await expect(page.locator('.work-tile', { hasText: 'Polar Bear Walk' }).locator('.work-tile__badges')).toContainText('BREAKDOWN');
 });
 
 test('hero reel toggle pauses and resumes playback', async ({ page }) => {
