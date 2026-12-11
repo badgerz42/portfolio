@@ -110,6 +110,55 @@ def load_still(path, name, frames, push=0.06):
     return out_f, out_m
 
 
+def load_bars(names, start, frames, arrivals, moves, gap=6):
+    """Vertical sources side by side: each cached 9:16 clip (.collage-cache/src/v_<name>.mp4) fills one
+    bar, so the 16:9 frame is covered without cropping the portrait shots to a strip. Bars arrive one
+    by one (`arrivals`, in frames, per bar, so they also set the order), each with its own move from
+    `moves`: 'top' / 'bottom' / 'left' / 'right' slide in from that side, 'unfold' opens sideways from
+    the bar's centre line, 'iris' opens up and down from its middle. Mattes are empty, so doodles on
+    these shots use anchor='frame'."""
+    n = len(names)
+    bw = (W - gap * (n - 1)) // n
+    sh = max(H, math.ceil(bw * 16 / 9))
+    sw = math.ceil(sh * 9 / 16)
+    clips = []
+    for name in names:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-i', str(CACHE / 'src' / f'v_{name}.mp4'), '-frames:v', str(frames),
+                              '-vf', f'scale={sw}:{sh}:flags=lanczos,crop={bw}:{H},format=rgb24', '-f', 'rawvideo', '-'], check=True, capture_output=True).stdout
+        clips.append(np.frombuffer(raw, np.uint8).reshape(-1, H, bw, 3))
+    count = min(len(c) for c in clips)
+    order = sorted(range(n), key=lambda k: arrivals[k])  # later bars draw over earlier ones while sliding sideways
+    out = []
+    for i in range(count):
+        frame = np.zeros((H, W, 3), np.uint8)
+        for k in order:
+            x0 = k * (bw + gap) if k < n - 1 else W - bw
+            age = i - arrivals[k]
+            if age < 0:
+                continue
+            move, tile = moves[k % len(moves)], clips[k][i]
+            slide = move in ('top', 'bottom', 'left', 'right')
+            p = back_out(min(age / BAR_SLIDE, 1.0), 1.4) if slide else min(age / BAR_SLIDE, 1.0) ** 0.5
+            if move in ('top', 'bottom'):
+                off = round((1 - p) * H) * (-1 if move == 'top' else 1)
+                ys0, ys1 = max(0, off), min(H, H + off)
+                if ys1 > ys0:
+                    frame[ys0:ys1, x0:x0 + bw] = tile[ys0 - off:ys1 - off]
+            elif move in ('left', 'right'):
+                x = x0 + round((1 - p) * (x0 + bw if move == 'left' else W - x0)) * (-1 if move == 'left' else 1)
+                xs0, xs1 = max(0, x), min(W, x + bw)
+                if xs1 > xs0:
+                    frame[:, xs0:xs1] = tile[:, xs0 - x:xs1 - x]
+            elif move == 'unfold':
+                lo, hi = max(0, round(bw / 2 * (1 - p))), min(bw, round(bw / 2 * (1 + p)))
+                frame[:, x0 + lo:x0 + max(hi, lo + 1)] = tile[:, lo:max(hi, lo + 1)]
+            else:  # iris
+                lo, hi = max(0, round(H / 2 * (1 - p))), min(H, round(H / 2 * (1 + p)))
+                frame[lo:max(hi, lo + 1), x0:x0 + bw] = tile[lo:max(hi, lo + 1)]
+        out.append(frame)
+    return out, [np.zeros((H, W), np.uint8)] * count
+
+
 def smooth_boxes(mattes, window=5):
     """Per-frame subject bbox (x0, y0, x1, y1), smoothed so doodles don't jitter with the matte."""
     boxes = []
@@ -601,14 +650,22 @@ def kaleidoscope(frame, strength, phase):
     return (img * (1 - strength) + k * strength).astype(np.uint8)
 
 
-BURST_OUT = [0.35, 0.7, 1.0]
-BURST_IN = [1.0, 0.8, 0.45, 0.15]
+# Transitions run at about half their first speed (they read as too fast): bursts over 6 + 8 frames,
+# the collage moves over twice their frames, bars sliding in over 12.
+BURST_OUT = [0.15, 0.3, 0.5, 0.7, 0.88, 1.0]
+BURST_IN = [1.0, 0.92, 0.8, 0.65, 0.5, 0.35, 0.2, 0.08]
+BAR_SLIDE = 12
+TRANSITION_FRAMES = {kind: (out_n * 2, in_n * 2) for kind, (out_n, in_n) in COLLAGE.TRANSITION_FRAMES.items()}
 
 
 # ---------------------------------------------------------------- the edit
 
 def still(path, name):
     return ('still', path, name)
+
+
+def bars(names, start=0.0, arrivals=(0, 5, 10, 15), moves=('top', 'bottom')):
+    return ('bars', list(names), start, tuple(arrivals), tuple(moves))
 
 
 def clip(name, start=0.0, zoom=1.0):
@@ -625,44 +682,57 @@ def shot(slug, source, seconds, enter, outline_colour, doodles, grade=(), split=
 
 
 NOTLD = 'night-of-the-living-dead-ltx-contest'
+REWIND = 'rewind-fish'
+LOOPS = 'biotechglitch-neopop'
 EDIT = [
     # Newest project opens the reel.
+    shot(REWIND, bars(['fish_plain', 'fish_bass', 'fish_mirror'], 0.3, (0, 6, 12), ['bottom']), 3.5, 'cut', None, [
+        Doodle('notes', 0.3, 0.14, 0.18, WHITE, 12, anchor='frame', rot=12), Doodle('heart', 0.05, 0.3, 0.11, PINK, 18, anchor='frame', rot=-14),
+        Doodle('star', 0.68, 0.1, 0.08, ACID, 24, anchor='frame', spin=4), Doodle('sparkle', 0.95, 0.8, 0.09, WHITE, 32, anchor='frame')]),
     shot('polar-bear-walk', clip('bear_walk', 0.2), 3.0, 'cut', None, [
         Doodle('crown', 0.1, -0.1, 0.1, ACID, 4, rot=-8, anchor='follow'), Doodle('motion', 1.08, 0.45, 0.12, WHITE, 8, anchor='follow'),
         Doodle('sparkle', 0.55, -0.14, 0.07, WHITE, 14, anchor='follow'), Doodle('heart', -0.1, 0.32, 0.07, PINK, 20, rot=-12, anchor='follow'),
         Doodle('star', 0.9, -0.08, 0.06, ACID, 28, anchor='follow', spin=4)]),
-    shot('f1r-live-video', clip('f1r_singer', 0.2), 2.25, 'burst', PINK, [
+    shot('f1r-live-video', clip('f1r_singer', 0.2), 2.25, 'cut', PINK, [
         Doodle('notes', 0.95, 0.12, 0.2, WHITE, 3, rot=12), Doodle('heart', 0.08, 0.2, 0.13, PINK, 8, rot=-15),
         Doodle('sparkle', 0.85, 0.55, 0.1, ACID, 13), Doodle('heart', 1.05, 0.45, 0.09, PINK, 18, rot=20),
         Doodle('note', 0.05, 0.62, 0.14, WHITE, 24, rot=-10)], grade=[(1.25, 1.75, 'bw')]),
+    shot(REWIND, bars(['man_a', 'man_b', 'man_c', 'man_d'], 0.2, (15, 10, 5, 0), ['right']), 3.25, 'whip', None, [
+        Doodle('crown', 0.13, 0.1, 0.12, ACID, 10, anchor='frame', rot=-6), Doodle('bang', 0.5, 0.12, 0.14, WHITE, 16, anchor='frame'),
+        Doodle('star', 0.87, 0.14, 0.09, PINK, 22, anchor='frame', spin=5)]),
     # Hard-cut flurry: quick flips before the forest holds.
-    shot('dark-forest', clip('forest_anime', 3.0), 0.5, 'cut', None, []),
-    shot(NOTLD, clip('notld_carry', 2.6), 0.5, 'cut', None, [], grade=[(0, 1, 'duotone')]),
-    shot('daft-punk-cover-art', still(f'{ART}/daft-punk-cover-art/01-vlx-maftei-finalupscaled.jpg', 'daft'), 0.625, 'cut', None, []),
-    shot('dark-forest', clip('forest_boy_a', 0.5), 3.25, 'burst', None, [Doodle('rays', -0.05, 0.42, 0.13, ACID, 2, anchor='follow', spin=1.5)], background=ScenePaint([(214, 226, 214)], ['ghost', 'peeker', 'eyeblob', 'ghost', 'peeker'], 21, count=9, size=92, track='dense', opacity=0.95)),
-    shot(NOTLD, clip('notld_carry', 0.3), 1.0, 'cut', ACID, [
-        Doodle('drops', 0.25, 0.08, 0.12, WHITE, 2), Doodle('motion', -0.08, 0.45, 0.14, WHITE, 5),
-        Doodle('bang', 0.62, 0.1, 0.12, ACID, 9)]),
-    shot(NOTLD, clip('notld_armchair', 0.5), 2.75, 'spin', None, [Doodle('skull', 0.2, -0.12, 0.2, WHITE, 3, rot=-10)], background=ScenePaint([(222, 230, 220)], seed=22, size=13, track='global', mode='hatch', opacity=0.55, dim=0.35), grade=[(1.0, 1.5, 'duotone')]),
-    # Split: four NOTLD shots not used elsewhere in the reel slam in one by one, doodles on top.
-    shot(NOTLD, clip('notld_tv', 0.2), 1.75, 'slam', None, [
-        Doodle('bolt', 0.47, 0.42, 0.12, ACID, 6, anchor='frame', rot=-12), Doodle('skull', 0.92, 0.12, 0.1, WHITE, 12, anchor='frame', rot=10),
-        Doodle('sparkle', 0.08, 0.9, 0.09, PINK, 16, anchor='frame')],
-         split=('grid', ['notld_watch', 'notld_sofa', 'notld_horde', 'notld_anchor'], (0, 4, 9, 13))),
-    # Second flurry before the presenter.
-    shot('trips', still(f'{ART}/trips/07-vlx-maftei-landscapes-07.jpg', 'trips_rock'), 0.5, 'cut', None, [], grade=[(0, 1, 'bw')]),
-    shot('cat-walkman', still(f'{ART}/cat-walkman/01-vlx-maftei-catwalkmanhighrezblurred2.jpg', 'cat'), 0.5, 'cut', None, [], grade=[(0, 1, 'duotone')]),
-    shot(NOTLD, clip('notld_presenter', 0.4), 3.0, 'burst', PINK, [Doodle('halo', 0.5, -0.06, 0.12, ACID, 3)], background=ScenePaint([WHITE, PINK], seed=23, track='global', mode='radial', opacity=0.9), grade=[(0.75, 1.25, 'bw')]),
+    shot(LOOPS, clip('btg_eye_open', 0.1), 1.0, 'cut', None, []),
+    shot(LOOPS, clip('neopop_heart', 1.0), 1.0, 'cut', None, []),
+    shot('dark-forest', clip('forest_anime', 3.0), 1.0, 'cut', None, []),
+    shot('daft-punk-cover-art', still(f'{ART}/daft-punk-cover-art/01-vlx-maftei-finalupscaled.jpg', 'daft'), 1.0, 'cut', None, []),
+    shot('dark-forest', clip('forest_boy_a', 0.5), 3.25, 'cut', None, [Doodle('rays', -0.05, 0.42, 0.13, ACID, 2, anchor='follow', spin=1.5)], background=ScenePaint([(214, 226, 214)], ['ghost', 'peeker', 'eyeblob', 'ghost', 'peeker'], 21, count=9, size=92, track='dense', opacity=0.95)),
+    shot(LOOPS, bars(['np_a', 'np_b', 'np_c', 'np_d'], 0.2, (10, 0, 5, 15), ['unfold']), 3.25, 'zoom', None, [
+        Doodle('sparkle', 0.24, 0.16, 0.1, WHITE, 10, anchor='frame'), Doodle('heart', 0.75, 0.2, 0.11, PINK, 16, anchor='frame', rot=14),
+        Doodle('spiral', 0.5, 0.82, 0.12, ACID, 24, anchor='frame', spin=5)]),
+    shot(REWIND, bars(['fish_mic', 'fish_diva', 'fish_curlers', 'fish_skate'], 0.4, (0, 10, 15, 5), ['top', 'bottom', 'bottom', 'top']), 3.25, 'slam', None, [
+        Doodle('notes', 0.12, 0.14, 0.16, WHITE, 12, anchor='frame', rot=-10), Doodle('bolt', 0.62, 0.1, 0.12, ACID, 18, anchor='frame', rot=-12),
+        Doodle('heart', 0.9, 0.78, 0.1, PINK, 26, anchor='frame', rot=12)]),
+    shot(LOOPS, bars(['btg_a', 'btg_c', 'btg_d'], 0.2, (6, 0, 12), ['iris']), 3.0, 'cut', None, [
+        Doodle('eyes', 0.5, 0.12, 0.07, WHITE, 12, anchor='frame'), Doodle('bolt', 0.84, 0.14, 0.12, ACID, 20, anchor='frame', rot=-10)]),
+    # Second flurry.
+    shot(REWIND, clip('fish_disco', 0.5), 1.0, 'cut', None, []),
+    shot('trips', still(f'{ART}/trips/07-vlx-maftei-landscapes-07.jpg', 'trips_rock'), 1.0, 'cut', None, [], grade=[(0, 1, 'bw')]),
+    shot('cat-walkman', still(f'{ART}/cat-walkman/01-vlx-maftei-catwalkmanhighrezblurred2.jpg', 'cat'), 1.0, 'cut', None, [], grade=[(0, 1, 'duotone')]),
     shot('daft-punk-cover-art', still(f'{ART}/daft-punk-cover-art/01-vlx-maftei-finalupscaled.jpg', 'daft'), 1.25, 'cut', None, [
         Doodle('halo', 0.24, 0.12, 0.09, ACID, 2, anchor='frame'), Doodle('halo', 0.74, 0.1, 0.09, ACID, 6, anchor='frame'),
         Doodle('star', 0.12, 0.3, 0.06, WHITE, 10, anchor='frame', spin=4), Doodle('motion', 0.9, 0.62, 0.08, WHITE, 14, anchor='frame'),
         Doodle('star', 0.52, 0.26, 0.05, PINK, 20, anchor='frame', spin=-5), Doodle('sparkle', 0.86, 0.3, 0.06, ACID, 26, anchor='frame')],
          grade=[]),
     shot('cat-walkman', still(f'{ART}/cat-walkman/01-vlx-maftei-catwalkmanhighrezblurred2.jpg', 'cat'), 2.5, 'zoom', WHITE, [Doodle('heart_eyes', 1.25, 0.15, 0.26, PINK, 3, rot=8)], background=ScenePaint([(246, 236, 214), PINK], seed=24, size=78, mode='staff', opacity=0.9)),
-    shot('trips', still(f'{ART}/trips/07-vlx-maftei-landscapes-07.jpg', 'trips_rock'), 0.75, 'drop', ACID, [
+    shot('trips', still(f'{ART}/trips/07-vlx-maftei-landscapes-07.jpg', 'trips_rock'), 1.0, 'drop', ACID, [
         Doodle('arrow', 0.5, 1.25, 0.25, WHITE, 3), Doodle('sparkle', 0.15, 0.9, 0.2, ACID, 7), Doodle('spiral', 0.85, 0.35, 0.18, WHITE, 12, spin=5)],
          grade=[(0, 1, 'duotone')]),
-    shot('fugi-visualizer', still(f'{FUGI}/reference-tongue-in.png', 'fugi'), 3.0, 'burst', None, [Doodle('crown', 0.5, -0.02, 0.14, ACID, 2)], background=ScenePaint([(255, 150, 210)], ['rabbit'], 25, count=16, size=66, opacity=0.8), grade=[(1.25, 1.75, 'bw')]),
+    shot(REWIND, bars(['fish_close', 'fish_red', 'fish_finale'], 0.3, (12, 6, 0), ['top']), 3.0, 'spin', None, [
+        Doodle('notes', 0.3, 0.14, 0.18, WHITE, 12, anchor='frame', rot=-12), Doodle('star', 0.7, 0.12, 0.09, ACID, 18, anchor='frame', spin=5),
+        Doodle('heart', 0.06, 0.76, 0.1, PINK, 26, anchor='frame', rot=-12)]),
+    shot('fugi-visualizer', still(f'{FUGI}/reference-tongue-in.png', 'fugi'), 3.0, 'cut', None, [Doodle('crown', 0.5, -0.02, 0.14, ACID, 2)], background=ScenePaint([(255, 150, 210)], ['rabbit'], 25, count=16, size=66, opacity=0.8), grade=[(1.25, 1.75, 'bw')]),
+    shot(REWIND, bars(['fish_bass', 'man_c', 'np_c', 'btg_a'], 1.4, (0, 5, 10, 15), ['left', 'left', 'right', 'right']), 2.75, 'drop', None, [
+        Doodle('sparkle', 0.25, 0.14, 0.1, WHITE, 12, anchor='frame'), Doodle('crown', 0.38, 0.1, 0.1, ACID, 18, anchor='frame', rot=-6)]),
     shot('dark-forest', clip('forest_anime', 0.3), 1.75, 'cut', ACID, [
         Doodle('rays', 1.0, 0.42, 0.13, ACID, 2, anchor='follow', spin=-1.5), Doodle('eyes', 0.34, 0.12, 0.05, WHITE, 8, anchor='frame'),
         Doodle('eyes', 0.73, 0.18, 0.045, WHITE, 14, anchor='frame'), Doodle('heart', -1.2, -0.1, 0.09, PINK, 20, anchor='follow'),
@@ -672,7 +742,10 @@ EDIT = [
 
 def render_shot(s, frames_n):
     spec = s['source']
-    frames, mattes = load_clip(spec[1], spec[2], frames_n, spec[3]) if spec[0] == 'clip' else load_still(spec[1], spec[2], frames_n)
+    if spec[0] == 'bars':
+        frames, mattes = load_bars(spec[1], spec[2], frames_n, spec[3], spec[4])
+    else:
+        frames, mattes = load_clip(spec[1], spec[2], frames_n, spec[3]) if spec[0] == 'clip' else load_still(spec[1], spec[2], frames_n)
     frames_n = min(frames_n, len(frames), len(mattes))
     if s['split']:
         layout, names, arrivals = s['split']
@@ -732,7 +805,7 @@ def main():
     projects = json.loads((ROOT / 'content/manual-projects.json').read_text())
     overrides = json.loads((ROOT / 'content/project-overrides.json').read_text())
     titles = {p['slug']: {**p, **overrides.get(p['slug'], {})}['title'] for p in projects}
-    tools = {'polar-bear-walk': ['MiniMax H3', 'Blender', 'LTX-2.5'], 'dark-forest': ['Hunyuan3D', 'Kimodo', 'Blender'], 'f1r-live-video': ['LTX-2.3', 'Pi3X point cloud'],
+    tools = {REWIND: ['MiniMax H3', 'FlashVSR'], LOOPS: ['MiniMax H3', 'Stable Audio 3'], 'polar-bear-walk': ['MiniMax H3', 'Blender', 'LTX-2.5'], 'dark-forest': ['Hunyuan3D', 'Kimodo', 'Blender'], 'f1r-live-video': ['LTX-2.3', 'Pi3X point cloud'],
              NOTLD: ['ComfyUI', 'LTX-2'], 'fugi-visualizer': ['Codex', 'WebGL'],
              'trips': ['Flux', 'Runway'], 'daft-punk-cover-art': ['ComfyUI', 'SDXL'], 'cat-walkman': ['SDXL', 'Suno']}
     shots = render_all()
@@ -745,12 +818,12 @@ def main():
         if s['enter'] == 'burst':
             for k, strength in enumerate(BURST_OUT):
                 j = len(prev) - len(BURST_OUT) + k
-                prev[j] = kaleidoscope(prev[j], strength, phase + k * 0.25)
+                prev[j] = kaleidoscope(prev[j], strength, phase + k * 0.125)
             for k, strength in enumerate(BURST_IN):
-                cur[k] = kaleidoscope(cur[k], strength, phase + (len(BURST_OUT) + k) * 0.25)
+                cur[k] = kaleidoscope(cur[k], strength, phase + (len(BURST_OUT) + k) * 0.125)
             phase += 1.3
             continue
-        out_n, in_n = COLLAGE.TRANSITION_FRAMES[s['enter']]
+        out_n, in_n = TRANSITION_FRAMES[s['enter']]
         for j in range(in_n):
             cur[j] = COLLAGE.transition_in(cur[j], s['enter'], j / in_n, (j + 1) / in_n)
         for j in range(out_n):
