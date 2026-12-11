@@ -505,3 +505,52 @@
     font-size: 11px;
   }
 }
+.project-cover:not(.screening) > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film-chapters {
+  position: relative;
+  margin-left: auto;
+  flex: none;
+}
+.film-chapters summary {
+  color: var(--signal);
+  cursor: pointer;
+  text-transform: uppercase;
+  padding-block: 6px;
+}
+.film-chapters[open] {
+  z-index: 6;
+}
+.film-chapters nav {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: min(19rem, 75vw);
+  background: #030605fa;
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+.deck .film-chapters nav a {
+  display: block;
+  white-space: normal;
+  padding: 10px;
+}
+.deck .film-chapters nav a:is(:hover, :focus-visible) {
+  color: var(--signal);
+  background: #ffffff0b;
+}
+@media (max-width: 600px) {
+  .track-info:has(.film-chapters) {
+    position: relative;
+  }
+  .film-chapters {
+    position: static;
+  }
+  .film-chapters nav {
+    width: 100%;
+  }
+}

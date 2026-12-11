@@ -1,3 +1,4 @@
+import { galleryAlt } from '../utils/search';
 import { DebugSwitch, ClipReadout } from './SignalLayer';
 import { useEffect, useRef, useState } from 'react';
 import { AsciiBunny } from './AsciiBunny';
@@ -170,7 +171,7 @@ export function ProjectDetailPage({
       ? []
       : gallery.map((src, index) => ({
           src,
-          alt: `${project.title} artwork ${index + 1}`,
+          alt: galleryAlt(project, index),
         }))),
     ...contentImages.map((item, index) => ({
       src: item.src,
@@ -313,7 +314,7 @@ export function ProjectDetailPage({
                 >
                   <img
                     src={assetPath(presentation.src)}
-                    alt={`${project.title} artwork ${index + 1}`}
+                    alt={galleryAlt(project, index)}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     width={presentation.width}
                     height={presentation.height}

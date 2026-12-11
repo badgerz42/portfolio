@@ -61,7 +61,7 @@ test('home navigation marks the section currently crossing the viewport', async 
 test('clean project routes have specific metadata and return to the work archive', async ({ page }) => {
   await page.goto('/projects/cat-walkman/');
 
-  await expect(page).toHaveTitle('Cat Walkman — Vlad Maftei');
+  await expect(page).toHaveTitle('Cat Walkman | SDXL & ControlNet Illustration — Vlad Maftei');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'http://127.0.0.1:4174/projects/cat-walkman/');
 
   await page.getByRole('link', { name: 'WORK', exact: true }).click();
@@ -126,10 +126,13 @@ test('local video collections defer playback until selected', async ({ page }) =
 
   await expect(page.locator('.deck .transport option')).toHaveCount(10);
   await expect(page.locator('.deck .shots button')).toHaveCount(12);
-  await expect(page.locator('.deck video')).toHaveCount(0);
+  const film = page.locator('.deck video');
+  await expect(film).toHaveAttribute('preload', 'none');
+  await expect(film).toHaveAttribute('poster', /1280.webp$/);
+  await expect(film).toHaveJSProperty('paused', true);
 
   await page.getByRole('button', { name: 'Play X-Particles animation test 01' }).click();
-  await expect(page.locator('.deck video')).toHaveCount(1);
+  await expect(page.locator('.deck video')).toHaveAttribute('controls', '');
 });
 
 test('the merged X-Particles project keeps its old URL working', async ({ page }) => {
@@ -150,7 +153,7 @@ test('project meta line has no duplicate tags and private videos are not embedde
 test('LTX contest dossier leads with the final and defers inline WIP playback', async ({ page }) => {
   await page.goto('/projects/night-of-the-living-dead-ltx-contest/');
 
-  await expect(page).toHaveTitle('Night of the Living Dead - LTX-2 Contest — Vlad Maftei');
+  await expect(page).toHaveTitle('Night of the Living Dead | LTX-2 AI Video Remake — Vlad Maftei');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Night of the Living Dead');
   await expect(page.getByRole('button', { name: 'Play Final contest sequence' })).toBeVisible();
   await expect(page.locator('.ascii-bunny--zombie')).toHaveCount(1);
@@ -313,7 +316,7 @@ test('videos precede gallery images and the text toggle reports its state', asyn
 test('F1R live video case study leads with the film and documents the pipeline', async ({ page }) => {
   await page.goto('/projects/f1r-live-video/');
 
-  await expect(page).toHaveTitle('F1R - Fugi Live — Vlad Maftei');
+  await expect(page).toHaveTitle('F1R – Fugi Live | Audio-Reactive Point Cloud Video — Vlad Maftei');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('F1R - Fugi Live');
   await expect(page.getByRole('button', { name: 'Play F1R - Fugi (live point performance), full music video' })).toBeVisible();
   for (const heading of ['The Brief', 'Singing Performance With LTX-2.3', 'From Video To Points', 'A Camera That Listens']) {
@@ -326,7 +329,7 @@ test('F1R live video case study leads with the film and documents the pipeline',
 test('Dark Forest page has draggable turntables and an inline pass breakdown', async ({ page }) => {
   await page.goto('/projects/dark-forest/');
 
-  await expect(page).toHaveTitle('Dark Forest — Vlad Maftei');
+  await expect(page).toHaveTitle('Dark Forest | AI-Assisted Blender Animation — Vlad Maftei');
   await expect(page.getByRole('button', { name: 'Play Dark Forest, final shot (28 seconds, with sound)' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/castlevania|staticvfx/i);
 
@@ -492,4 +495,24 @@ test('the TAVI page shows the film, turntables, a layer slider and its making-of
   }
   const sources = await page.locator('.content-renderer img').evaluateAll((images) => images.map((image) => image.getAttribute('src') ?? ''));
   for (const source of sources) expect((await request.get(source)).ok(), source).toBe(true);
+});
+
+test('search metadata and chapter URLs describe the embedded film before playback', async ({ request, page }) => {
+  const route = '/projects/rewind-fish/';
+  const raw = await (await request.get(route)).text();
+  await page.goto(route);
+  const title = await page.title();
+  expect(raw).toContain(`<title>${title}</title>`);
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  expect(data.video['@type']).toBe('VideoObject');
+  expect(data.video.contentUrl).toContain(await page.locator('.deck video').getAttribute('src'));
+  expect(data.video.thumbnailUrl).toContain(await page.locator('.deck video').getAttribute('poster'));
+  expect(raw).toContain('<video controls playsinline preload="none"');
+  expect(data.video.hasPart).toHaveLength(await page.locator('.film-chapters a').count());
+  for (const clip of data.video.hasPart) {
+    expect(clip.url).toBe(data.url + '?t=' + clip.startOffset);
+    expect(clip.endOffset).toBeGreaterThan(clip.startOffset);
+  }
+  expect(await (await request.get('/video-sitemap.xml')).text()).toContain(data.video.contentUrl);
+  expect(await (await request.get('/image-sitemap.xml')).text()).toContain(data.image[0].contentUrl);
 });

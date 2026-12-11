@@ -1,3 +1,5 @@
+import search from '../content/search.json';
+import {projectSearch} from './utils/search';
 import {HomeField} from "./components/HomeField";
 import {WordSignal} from "./components/WordSignal";
 import {Portrait} from "./components/Portrait";
@@ -448,10 +450,11 @@ export function App() {
   const previousProject = projectIndex >= 0 ? orderedProjects[(projectIndex - 1 + orderedProjects.length) % orderedProjects.length] : undefined;
   const nextProject = projectIndex >= 0 ? orderedProjects[(projectIndex + 1) % orderedProjects.length] : undefined;
   const defaultImage = 'assets/share/vladmaftei-share.jpg';
+  const listing = projectSearch(project?.slug);
   const metadata: RouteMetadata = project
     ? {
-      title: `${project.title} — Vlad Maftei`,
-      description: project.description ?? `${project.title}, a portfolio project by Vlad Maftei.`,
+      title: `${listing?.title || project.title} — Vlad Maftei`,
+      description: listing?.description ?? project.description ?? `${project.title}, a portfolio project by Vlad Maftei.`,
       image: project.cover,
       canonicalPath: projectHref(project.slug ?? (route.type === 'project' ? route.slug : '')),
       type: 'article'
@@ -466,15 +469,14 @@ export function App() {
       }
       : page
         ? {
-          title: `${page.title} — Vlad Maftei`,
+          title: page.slug === 'about' ? search.about.title : `${page.title} — Vlad Maftei`,
           description: page.excerpt ?? `${page.title} — Vlad Maftei.`,
           image: page.cover ?? defaultImage,
           canonicalPath: pageHref(page.slug),
           type: 'website'
         }
         : {
-          title: 'Vlad Maftei — VFX / 3D / AI',
-          description: 'Vlad Maftei portfolio: cinematic visual work across VFX, 3D, procedural systems, product imagery, character experiments, and AI-assisted workflows.',
+          ...search.home,
           image: defaultImage,
           canonicalPath: homeHref,
           type: 'website'

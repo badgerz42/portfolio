@@ -1,0 +1,292 @@
+{
+  "home": {
+    "title": "Vlad Maftei — AI Artist, VFX & 3D Generalist",
+    "description": "Bucharest-based 3D generalist and AI artist Vlad Maftei creates cinematic AI video, creature animation, procedural VFX, product CGI and experimental music videos."
+  },
+  "about": {
+    "title": "About Vlad Maftei — 3D Generalist & AI Artist in Bucharest"
+  },
+  "projects": {
+    "rewind-fish": {
+      "title": "Rewind – Disco Fish | Generative AI Music Video",
+      "description": "A crepe-paper goldfish in headphones becomes a disco star. Watch the video and explore how Vlad Maftei directed and edited the character in ComfyUI.",
+      "alt": "A crepe-paper goldfish wearing oversized headphones in Rewind – Disco Fish",
+      "chapters": [
+        {
+          "seconds": 0,
+          "label": "Meet Disco Fish"
+        },
+        {
+          "seconds": 48,
+          "label": "Gold star costume"
+        },
+        {
+          "seconds": 75,
+          "label": "Star-shaped glasses"
+        },
+        {
+          "seconds": 119,
+          "label": "Hair rollers and headphones"
+        },
+        {
+          "seconds": 155,
+          "label": "The gold cap"
+        },
+        {
+          "seconds": 186,
+          "label": "Circular portrait finale"
+        }
+      ]
+    },
+    "biotechglitch-neopop": {
+      "title": "BioTechGlitch + Neopop | AI Morph Loops",
+      "description": "Two vertical animation loops built from art-directed stills in ComfyUI. Explore the transitions from organic tissue to mechanical forms and luminous flowers.",
+      "alt": "Organic forms folding into one another in the BioTechGlitch and Neopop morph studies",
+      "videoTitle": "BioTechGlitch — AI Morph Loop",
+      "videoDescription": "A seamless vertical loop that moves between lips, a mechanical eye and sculpted faces, built from art-directed stills in ComfyUI."
+    },
+    "polar-bear-walk": {
+      "title": "Polar Bear Walk | AI Motion Capture & Creature Animation",
+      "description": "See how Vlad Maftei transferred motion from AI video to a Blender rig, tested 76 fur variations and finished a polar bear walk cycle with LTX-2.5.",
+      "alt": "A white polar bear walking across sunlit snow in profile"
+    },
+    "fugi-visualizer": {
+      "title": "F1R – Fugi | Real-Time ASCII Lyric Visualizer",
+      "description": "Explore the browser-based visualizer for F1R’s Fugi, combining character design, timed lyrics, HTML Canvas and the Web Audio API.",
+      "alt": "F1R character wearing orange sunglasses and neon cat ears against a blue background",
+      "gallery": [
+        "Blue ASCII character mask framed by vertical glitch bands"
+      ]
+    },
+    "night-of-the-living-dead-ltx-contest": {
+      "title": "Night of the Living Dead | LTX-2 AI Video Remake",
+      "description": "Watch Vlad Maftei’s LTX-2 contest sequence and see how pose guides, ComfyUI and Blender preserved the timing of the original soundtrack.",
+      "alt": "A scene from the Night of the Living Dead sequence recreated with LTX-2",
+      "chapters": [
+        {
+          "seconds": 0,
+          "label": "Green light in the room"
+        },
+        {
+          "seconds": 20,
+          "label": "Close-up in the room"
+        },
+        {
+          "seconds": 40,
+          "label": "The group turns to the TV"
+        },
+        {
+          "seconds": 59,
+          "label": "The TV presenter"
+        },
+        {
+          "seconds": 97,
+          "label": "The final transformation"
+        }
+      ]
+    },
+    "f1r-live-video": {
+      "title": "F1R – Fugi Live | Audio-Reactive Point Cloud Video",
+      "description": "An LTX-2.3 singing performance becomes a moving 3D point cloud. Watch Fugi Live and explore the audio analysis and virtual camera behind the video.",
+      "alt": "F1R performing at a microphone as a cloud of purple and pink points",
+      "chapters": [
+        {
+          "seconds": 0,
+          "label": "The point cloud performance"
+        },
+        {
+          "seconds": 40,
+          "label": "Profile at the microphone"
+        },
+        {
+          "seconds": 58,
+          "label": "Horizontal point trails"
+        },
+        {
+          "seconds": 133,
+          "label": "The singer in silhouette"
+        },
+        {
+          "seconds": 173,
+          "label": "A close-up from behind"
+        },
+        {
+          "seconds": 237,
+          "label": "The camera pulls back"
+        }
+      ]
+    },
+    "dark-forest": {
+      "title": "Dark Forest | AI-Assisted Blender Animation",
+      "description": "Follow the making of a lantern-lit forest shot in Blender, from generated characters and props to procedural trees, motion and painted shading.",
+      "alt": "A small traveller carrying a lantern through a dark animated forest"
+    },
+    "cat-walkman": {
+      "title": "Cat Walkman | SDXL & ControlNet Illustration",
+      "description": "A portable cassette player and a cat in an illustrated music experiment using SDXL, ControlNet and an original Suno soundtrack.",
+      "alt": "A portable cassette player on a desk surrounded by a cat",
+      "gallery": [
+        "Overhead view of cats, books, headphones and a portable cassette player"
+      ]
+    },
+    "daft-punk-cover-art": {
+      "title": "Daft Punk Cover Art | AI Illustration & Compositing",
+      "description": "A personal cover art study using character posing, SDXL, ComfyUI and Photoshop to stage two performers around a neon-lit car.",
+      "alt": "Two helmeted musicians beside a sports car under a purple sky",
+      "gallery": [
+        "Purple and pink light reflected on a car between two helmeted figures"
+      ]
+    },
+    "trips": {
+      "title": "Trips | AI Landscape Design & Cinematic Video",
+      "description": "A series of imaginary aerial landscapes made with Flux, Runway and Blender, from icy coastlines to floating boulders.",
+      "alt": "An aerial landscape from the AI environment film Trips",
+      "gallery": [
+        "Rocky island rising from a frozen sea",
+        "Rust-coloured ridge above the ice",
+        "Tall stone spires seen through snow",
+        "Aerial view of a river winding around a mountain",
+        "A solitary boulder on a snowy plateau",
+        "Two giant rocks suspended above a rocky shore",
+        "Inverted rock formation over a mountain lake"
+      ]
+    },
+    "tavi-medical-animation": {
+      "title": "TAVI | 3D Medical Animation for Patient Education",
+      "description": "A continuous camera move through a transcatheter aortic valve implantation, animated and rendered in Blender for Medify. Watch the film and explore the process.",
+      "alt": "An anatomical heart model from the TAVI patient education animation",
+      "chapters": [
+        {
+          "seconds": 0,
+          "label": "Anatomy overview"
+        },
+        {
+          "seconds": 10,
+          "label": "Aortic valve close-up"
+        },
+        {
+          "seconds": 25,
+          "label": "Preparing the patient"
+        },
+        {
+          "seconds": 41,
+          "label": "Catheter inside the heart"
+        },
+        {
+          "seconds": 77,
+          "label": "Return to the patient"
+        }
+      ]
+    },
+    "philips-sensotouch": {
+      "title": "Philips SensoTouch | 3D Product Animation",
+      "alt": "Philips SensoTouch rotary shaver in a product presentation",
+      "gallery": [
+        "Green light trails crossing the shaver body",
+        "Three rotary heads lit against blue",
+        "Close-up of the circular shaving foil",
+        "Blue rim lighting on a shaver profile",
+        "Shaver and cleaning station side by side",
+        "Rotary heads under green light",
+        "Shaver in a dark presentation box"
+      ],
+      "description": "At INDG I rigged and animated the Philips SensoTouch shaver and handled camera work and rendering for the presentation film."
+    },
+    "philips-product-renders": {
+      "title": "Philips Product CGI | Lighting & Visualization",
+      "alt": "Philips product visualization created at INDG",
+      "gallery": [
+        "Water falling onto an electric shaver under a chrome tap",
+        "Pink and white Philips hair straightener on a white background"
+      ],
+      "description": "Two Philips product renders created at INDG. Compare the lighting of a wet electric shaver against black with a pastel hair straightener on white."
+    },
+    "cc-digital-human-contest-2020-gellert-grindelwald": {
+      "title": "Grindelwald | 3D Digital Human & Cloth Study",
+      "alt": "Digital double of Grindelwald with pale hair and a dark coat",
+      "gallery": [
+        "Front portrait of the digital double with contest lettering",
+        "Front view of the character’s face and coat collar",
+        "Full-length costume and pose on a circular base",
+        "Three-quarter portrait showing the hair and skin shading",
+        "Full-length view of the tailored coat",
+        "Side view of the character and costume"
+      ],
+      "description": "A digital double for the 2020 CC Digital Human Contest, with cloth from Marvelous Designer, Houdini KineFX cleanup and Eevee rendering."
+    },
+    "breakdance": {
+      "title": "Breakdance | Mixamo to Cinema 4D Animation",
+      "alt": "Breakdance animation with figures formed from bright particles",
+      "gallery": [
+        "Two figures emerging from particles beside a column",
+        "Glowing dancer with outstretched arms facing a second figure"
+      ],
+      "description": "Two dancers appear as clouds of light in a short 3D story made with Mixamo movement and Cinema 4D."
+    },
+    "restart": {
+      "title": "ReStart | Abstract 3D Animation & Look Development",
+      "alt": "A planetary scene from the abstract animation ReStart",
+      "gallery": [
+        "Jupiter framed by concentric rings",
+        "Reflective forms in a dark cave",
+        "Moon surrounded by luminous circles",
+        "Figure in a cavern of suspended strands",
+        "Saturn seen through a circular opening",
+        "A hand surrounded by blue particles",
+        "Pink light trails cutting through darkness",
+        "Violet-lit face in profile",
+        "Abstract form streaked with magenta light",
+        "Silhouette suspended against a luminous disc",
+        "Orange points tracing a skull",
+        "Clouds above the curved surface of Earth",
+        "Earth turning into shadow",
+        "Snake rising from darkness",
+        "Blue concentric circles in a field of points",
+        "Black and white spiral of particles"
+      ],
+      "description": "ReStart explores space and the subconscious through abstract 3D animation. Rings, spirals and particles connect planetary landscapes and human forms."
+    },
+    "in-spirit": {
+      "title": "In Spirit | Experimental 3D Design Studies",
+      "alt": "Abstract technical imagery from the In Spirit series",
+      "gallery": [
+        "Amber light on a textured surface",
+        "Blue points suspended over a dark surface",
+        "Amber and violet reflections on a diagonal ridge",
+        "Close-up of a blue and copper surface",
+        "Helix built from luminous dots",
+        "Warm highlights on a granular surface"
+      ],
+      "description": "A Learn Squared design for production study exploring granular surfaces, amber reflections and a helix formed from luminous points."
+    },
+    "x-particles-challenge-2018": {
+      "title": "X-Particles Challenge | Cinema 4D Simulations",
+      "alt": "Green X on a black field for the 2018 X-Particles Challenge",
+      "gallery": [
+        "Green X on a black field",
+        "Cluster of particles against a pastel background",
+        "Small forms separating from a particle cluster",
+        "Particle simulation with a dense core and scattered fragments"
+      ],
+      "videoTitle": "X-Particles Animation Test 01",
+      "videoDescription": "The first camera study in Vlad Maftei’s 2018 X-Particles Challenge series, exploring cellular forms in Cinema 4D."
+    },
+    "quixel-mixer-contest": {
+      "title": "Quixel Mixer | Unreal Engine Environment Art",
+      "alt": "Weathered stone structures in a real-time Unreal Engine scene",
+      "gallery": [
+        "Stone figures among ruins",
+        "Moss between blocks of stone",
+        "Ground material preview in Quixel Mixer",
+        "Boulder and grass beside a stone wall",
+        "Close-up of the rocky environment",
+        "Weathered stone face",
+        "Cold light on a stone surface",
+        "Wide view of a ruined courtyard",
+        "Broken stone wall and exposed branches",
+        "Megascans assets arranged for the scene"
+      ],
+      "description": "Explore a real-time Unreal Engine environment built from Megascans assets and custom Quixel Mixer materials, from textured ground to finished ruins."
+    }
+  }
+}

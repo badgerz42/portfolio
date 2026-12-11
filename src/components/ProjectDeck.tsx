@@ -1,3 +1,4 @@
+import { projectSearch } from '../utils/search';
 import { BearTrace } from './BearTrace';
 import { MixReadout } from './MixReadout';
 import './fingerprints.css';
@@ -40,15 +41,21 @@ export function ProjectDeck({
   const [trace, traceGait] = useState(false);
   const [points, projectDepth] = useState(false);
   const clips = project.videos?.filter(hasStrip) ?? [];
+  const listing = projectSearch(slug);
+  const offset = Number(new URLSearchParams(location.search).get('t'));
+  const first = stripFor(clips[0]);
+  const start =
+    first && offset > 0 && offset < first.total / first.fps ? offset : 0;
+  const playOnLoad = useRef(false);
   const [track, select] = useState(0),
-    [loaded, load] = useState(false),
+    [loaded, load] = useState(start > 0),
     [frame, update] = useState(0);
   const [hover, inspect] = useState<number | null>(null);
   const [still, show] = useState(0);
   const player = useRef<HTMLVideoElement>(null);
   const clip = clips[track],
     strip = stripFor(clip);
-  const position = useRef(0);
+  const position = useRef(start);
   const total = strip?.total ?? 0,
     fps = strip?.fps ?? 24;
   const jump = (n: number, play = true) => {
@@ -57,6 +64,7 @@ export function ProjectDeck({
     position.current = next / fps;
     update(next);
     if (!loaded) {
+      playOnLoad.current = play;
       load(true);
       return;
     }
@@ -120,32 +128,42 @@ export function ProjectDeck({
         }
         style={{ viewTransitionName: viewTransitionName(slug) }}
       >
+        {clip && (
+          <video
+            key={clip.url + (loaded ? '-screen' : '-poster')}
+            ref={player}
+            src={assetPath(clip.url)}
+            poster={
+              loaded
+                ? undefined
+                : assetPath(`assets/generated/thumbs/${slug}-1280.webp`)
+            }
+            controls={loaded}
+            playsInline
+            preload={loaded ? 'metadata' : 'none'}
+            autoPlay={loaded && playOnLoad.current}
+            aria-label={clip.title || project.title}
+            onLoadedMetadata={(e) => {
+              if (loaded) e.currentTarget.currentTime = position.current;
+            }}
+          />
+        )}
         {loaded && clip ? (
           <>
-            <video
-              key={clip.url}
-              ref={player}
-              src={assetPath(clip.url)}
-              controls
-              playsInline
-              autoPlay
-              aria-label={clip.title || project.title}
-              onLoadedMetadata={(e) => {
-                e.currentTarget.currentTime = position.current;
-              }}
-            />
             {bear && trace && <BearTrace frame={frame} />}
             <ClipReadout />
           </>
         ) : (
           <>
-            <ProjectThumb
-              slug={slug}
-              alt={project.title}
-              sizes="100vw"
-              eager
-              focus={project.coverFocus}
-            />
+            {!clip && (
+              <ProjectThumb
+                slug={slug}
+                alt={listing?.alt || project.title}
+                sizes="100vw"
+                eager
+                focus={project.coverFocus}
+              />
+            )}
             {points ? (
               <PointStudy slug={slug} />
             ) : (
@@ -227,6 +245,7 @@ export function ProjectDeck({
                 value={track}
                 onChange={(e) => {
                   projectDepth(false);
+                  playOnLoad.current = true;
                   select(+e.target.value);
                   position.current = 0;
                   update(0);
@@ -310,6 +329,39 @@ export function ProjectDeck({
           </div>
           <div className="track-info">
             <span>{clip.title || project.title}</span>
+            {listing?.chapters && (
+              <details className="film-chapters">
+                <summary>Chapters</summary>
+                <nav aria-label="Film chapters">
+                  {listing.chapters.map(({ seconds, label }) => (
+                    <a
+                      key={seconds}
+                      href={`?t=${seconds}`}
+                      onClick={(e) => {
+                        if (
+                          e.metaKey ||
+                          e.ctrlKey ||
+                          e.shiftKey ||
+                          e.altKey ||
+                          e.button !== 0
+                        )
+                          return;
+                        e.preventDefault();
+                        e.currentTarget.closest('details')!.open = false;
+                        history.replaceState(
+                          history.state,
+                          '',
+                          e.currentTarget.href,
+                        );
+                        jump(seconds * fps);
+                      }}
+                    >
+                      {time(seconds)} {label}
+                    </a>
+                  ))}
+                </nav>
+              </details>
+            )}
             <a target="_blank" rel="noreferrer" href={assetPath(clip.url)}>
               Open file ↗
             </a>

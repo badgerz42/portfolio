@@ -104,7 +104,7 @@ function prerender(content) {
 }
 
 function renderRoute(metadata) {
-  return baseHtml
+  return (metadata.route ? baseHtml.replace(/<link rel="preload" as="image"[^>]+>/, '') : baseHtml)
     .replace(/<!-- route-meta:start -->[\s\S]*?<!-- route-meta:end -->/, `${routeMeta(metadata)}\n    ${jsonLd(metadata.structured ?? { '@type': 'WebPage', name: metadata.title, author: person })}`)
     .replace('<!-- prerender -->', () => (metadata.content ? prerender(metadata.content) : ''));
 }
@@ -115,9 +115,83 @@ async function writeRoute(metadata) {
   await fs.writeFile(path.join(routeDirectory, 'index.html'), renderRoute(metadata));
 }
 
+const search = JSON.parse(await fs.readFile(path.join(root, 'content/search.json'), 'utf8'));
+const strips = JSON.parse(await fs.readFile(path.join(root, 'src/data/filmstrips.json'), 'utf8'));
+const imagePages = [], videoPages = [];
+
+function artwork(project, listing) {
+  const sources = new Map([[project.cover, listing.alt || project.title]]);
+  for (const [i, src] of (project.gallery ?? []).entries())
+    sources.set(src, listing.gallery?.[i] || `${project.title} artwork ${i+1}`);
+  const body = Array.isArray(project.body) ? project.body.join('\n') : project.body || '';
+  for (const [,alt,src] of body.matchAll(/^!\[([^\]]*)\]\(([^)]+)\)/gm))
+    sources.set(src,alt || project.title);
+  for (const shot of project.breakdown ?? []) {
+    for (const stage of [shot.before,shot.after])
+      sources.set(stage.src, `${project.title} — ${shot.shot}, ${stage.label}`);
+  }
+  return [...sources].map(([src,caption]) => ({
+    '@type':'ImageObject',contentUrl:absoluteAsset(src),caption,
+    // A reference or original film frame may belong to another artist.
+    ...(!/reference|original.*(source|frame)|source[- ](live|sequence)|supplied/i.test(src+' '+caption) && {
+      creditText: person.name, creator:{'@type':'Person',name:person.name,url:person.url}
+    })
+  }));
+}
+
+function buildProject(project) {
+  const listing=search.projects[project.slug] || {};
+  const route=projectRoute(project);
+  const url=absoluteAsset(route+'/');
+  const description=listing.description || project.description || `${project.title}, a portfolio project by Vlad Maftei.`;
+  const images=artwork(project,listing);
+  imagePages.push({url,images});
+  const lead=project.videos?.find(v=>strips[v.url]);
+  const chapters=listing.chapters || [];
+  let video;
+  if (lead && project.date) {
+    const {total,fps}=strips[lead.url];
+    const duration=Math.round(total/fps);
+    video={
+      '@type':'VideoObject',name: listing.videoTitle || listing.title || project.title, description:listing.videoDescription || description,
+      thumbnailUrl:absoluteAsset(`assets/generated/thumbs/${project.slug}-1280.webp`),
+      contentUrl:absoluteAsset(lead.url),uploadDate:project.date,duration:`PT${duration}S`,
+      ...(chapters.length && {hasPart:chapters.map(({seconds:startOffset,label:name},i)=>{
+        const endOffset=chapters[i+1]?.seconds ?? Math.floor(total/fps);
+        if (startOffset<0 || startOffset>=endOffset) throw Error('Invalid chapter in '+route);
+        return {'@type':'Clip',name,startOffset,endOffset,url:url+'?t='+startOffset};
+      })})
+    };
+    videoPages.push({url,video,duration});
+  }
+  const cover = `<img src="/${escapeHtml(project.cover)}" alt="${escapeHtml(listing.alt || project.title)}" loading="lazy">`;
+  const gallery=(project.gallery ?? []).filter(src=>src!==project.cover).map(src=>{
+    const alt=images.find(i=>i.contentUrl===absoluteAsset(src)).caption;
+    return `<img src="/${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy">`;
+  }).join('\n');
+  return {
+    title:`${listing.title || project.title} — Vlad Maftei`,description,route,
+    image:project.cover || defaultImage,type:'article',
+    structured:{
+      '@type':'CreativeWork',name:project.title,description,url,image:images,
+      ...(video && {video}),
+      ...(project.date ? {datePublished:project.date} : {}),
+      keywords:[...(project.tags??[]),...(project.tools??[])].join(', '),creator:person
+    },
+    content:`<h1>${escapeHtml(project.title)}</h1>
+${video ? `<video controls playsinline preload="none" poster="/assets/generated/thumbs/${project.slug}-1280.webp" src="/${escapeHtml(lead.url)}" aria-label="${escapeHtml(video.name)}"></video>` : cover}
+<p>${escapeHtml([project.year,project.role].filter(Boolean).join(' — '))}</p>
+<p>${escapeHtml(project.description ?? '')}</p>
+${project.tools?.length ? `<p>Tools: ${escapeHtml(project.tools.join(', '))}</p>` : ''}
+${chapters.map(({seconds:t,label})=>`<a href="?t=${t}">${escapeHtml(label)}</a>`).join(' · ')}
+${(project.videos??[]).map(v=>`<p><a href="${/^https?:/.test(v.url)?escapeHtml(v.url):'/'+escapeHtml(v.url)}">Video: ${escapeHtml(v.title??project.title)}</a></p>`).join('\n')}
+${bodyHtml(project.body)}
+${gallery}`
+  };
+}
+
 const rootMetadata = {
-  title: 'Vlad Maftei — VFX / 3D / AI',
-  description: 'Vlad Maftei portfolio: cinematic visual work across VFX, 3D, creature animation, procedural systems, product imagery and AI-driven video.',
+  ...search.home,
   route: '',
   image: defaultImage,
   type: 'website'
@@ -137,35 +211,13 @@ rootMetadata.content = `<h1>Vlad Maftei</h1>
 await fs.writeFile(path.join(dist, 'index.html'), renderRoute(rootMetadata));
 await fs.writeFile(path.join(dist, '404.html'), renderRoute({ ...rootMetadata, content: '' }));
 
-const routeEntries = projects.map((project) => ({
-  title: `${project.title} — Vlad Maftei`,
-  description: project.description || `${project.title}, a portfolio project by Vlad Maftei.`,
-  route: projectRoute(project),
-  image: project.cover || defaultImage,
-  type: 'article',
-  structured: {
-    '@type': 'CreativeWork',
-    name: project.title,
-    description: project.description,
-    url: `${siteUrl}/${projectRoute(project)}/`,
-    image: absoluteAsset(project.cover),
-    ...(project.date ? { datePublished: project.date } : project.year ? { dateCreated: String(project.year) } : {}),
-    keywords: [...(project.tags ?? []), ...(project.tools ?? [])].join(', '),
-    creator: person
-  },
-  content: `<h1>${escapeHtml(project.title)}</h1>
-<p>${escapeHtml([project.year, project.role].filter(Boolean).join(' — '))}</p>
-<p>${escapeHtml(project.description ?? '')}</p>
-${project.tools?.length ? `<p>Tools: ${escapeHtml(project.tools.join(', '))}</p>` : ''}
-${(project.videos ?? []).map((video) => `<p><a href="${/^https?:/.test(video.url) ? escapeHtml(video.url) : `/${escapeHtml(video.url)}`}">Video: ${escapeHtml(video.title ?? project.title)}</a></p>`).join('\n')}
-${bodyHtml(project.body)}`
-}));
+const routeEntries=projects.map(buildProject);
 
 for (const document of [...articles, ...pages]) {
   if (asString(document.attributes.status) === 'draft') continue;
   const title = asString(document.attributes.title) || document.slug.replace(/-/g, ' ');
   routeEntries.push({
-    title: `${title} — Vlad Maftei`,
+    title: document.slug === 'about' ? search.about.title : `${title} — Vlad Maftei`,
     description: asString(document.attributes.excerpt) || `${title} — Vlad Maftei.`,
     route: `${document.kind === 'article' ? 'articles' : 'pages'}/${document.slug}`,
     image: asString(document.attributes.cover) || defaultImage,
@@ -192,3 +244,23 @@ ${sitemapRoutes.map((route) => `  <url><loc>${siteUrl}/${route}</loc></url>`).jo
 
 await fs.writeFile(path.join(dist, 'sitemap.xml'), sitemap);
 console.log(`Generated ${routeEntries.length + 1} static route entr${routeEntries.length === 0 ? 'y' : 'ies'} and sitemap.xml.`);
+
+async function writeMediaMap(kind, rows) {
+  const namespace = kind==='video'?'video/1.1':'image/1.1';
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:${kind}="http://www.google.com/schemas/sitemap-${namespace}">
+${rows.join('\n')}
+</urlset>\n`;
+  await fs.writeFile(path.join(dist,kind+'-sitemap.xml'),xml);
+}
+await writeMediaMap('image',imagePages.map(({url,images})=>
+  `<url><loc>${escapeHtml(url)}</loc>${images.map(i=>`<image:image><image:loc>${escapeHtml(i.contentUrl)}</image:loc></image:image>`).join('')}</url>`));
+await writeMediaMap('video',videoPages.map(({url,video,duration})=>
+  `<url><loc>${escapeHtml(url)}</loc><video:video>
+  <video:thumbnail_loc>${escapeHtml(video.thumbnailUrl)}</video:thumbnail_loc>
+  <video:title>${escapeHtml(video.name)}</video:title>
+  <video:description>${escapeHtml(video.description)}</video:description>
+  <video:content_loc>${escapeHtml(video.contentUrl)}</video:content_loc>
+  <video:duration>${duration}</video:duration>
+  <video:publication_date>${video.uploadDate}</video:publication_date>
+  </video:video></url>`));

@@ -1,3 +1,4 @@
+import { projectSearch } from '../utils/search';
 import { WorkNetwork, ProfileLock, DepthPrint } from './WorkNetwork';
 import {assetPath} from '../utils/assetPath'
 import {TileLayer,useDebug} from './SignalLayer'
@@ -109,7 +110,7 @@ function WorkTile({ project, index, count, immediate }: { project: PortfolioProj
         <div className="work-tile__media" style={{ viewTransitionName: viewTransitionName(slug) }}>
           <ProjectThumb
             slug={slug}
-            alt={`${project.title} artwork`}
+            alt={projectSearch(slug)?.alt || project.title}
             sizes={lead ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 100vw, 25vw'}
             eager={lead}
             focus={project.coverFocus}

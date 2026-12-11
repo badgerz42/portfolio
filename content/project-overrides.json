@@ -280,7 +280,7 @@
       "Animation",
       "Rendering"
     ],
-    "description": "Presentation video work for Philips Sensotouch, including shaver rigging, animation, camera work, and rendered shots while at INDG.",
+    "description": "At INDG I rigged and animated the Philips SensoTouch shaver and handled camera work and rendering for the presentation film. The shots move from the silhouette of the handle to close-ups of the rotary heads and individual cutting foils.",
     "videos": []
   },
   "philips-product-renders": {
@@ -289,7 +289,8 @@
     "kind": [
       "product",
       "3d"
-    ]
+    ],
+    "description": "I created these product images at INDG for Philips. The two lighting setups solve different problems. A stream of water picks up the edges of a dark electric shaver, while soft shadows separate a pale hair straightener from a white background."
   },
   "cc-digital-human-contest-2020-gellert-grindelwald": {
     "title": "Grindelwald Digital Human",
@@ -305,7 +306,8 @@
     "kind": [
       "3d"
     ],
-    "date": "2016-08-30"
+    "date": "2016-08-30",
+    "description": "I brought Mixamo movement into Cinema 4D for this short dance story. The dancers appear as clouds of light, so the shape of an extended arm or a bent knee carries more of the performance than facial detail."
   },
   "restart": {
     "year": "2019",
@@ -313,12 +315,14 @@
       "3d",
       "vfx"
     ],
-    "date": "2019-01-23"
+    "date": "2019-01-23",
+    "description": "ReStart follows a journey through space and the subconscious. I used rings and spirals to connect the scale of a planet to smaller, more intimate images. The gallery moves from moons and caves to a skull drawn in points of light."
   },
   "in-spirit": {
     "kind": [
       "3d"
-    ]
+    ],
+    "description": "I made these 3D studies during a Learn Squared design for production class. The series moves between close views of rough, reflective surfaces and a helix made of points. Amber highlights and cool blue shadows tie the different scales together."
   },
   "quixel-mixer-contest": {
     "year": "2018",
@@ -326,7 +330,8 @@
       "realtime",
       "3d"
     ],
-    "date": "2018-06-03"
+    "date": "2018-06-03",
+    "description": "I built a real-time environment in Unreal Engine for the Quixel Mixer contest. I combined Megascans assets with materials I made in Mixer. The gallery pairs the finished ruins with ground material previews and a breakdown of the assets in the scene."
   },
   "tavi-medical-animation": {
     "kind": [
