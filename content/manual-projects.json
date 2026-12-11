@@ -103,11 +103,8 @@
     "tools": [
       "Claude Code",
       "ComfyUI",
-      "MiniMax H3-Image",
-      "MiniMax H3",
-      "GIMM-VFI",
-      "Stable Audio 3",
-      "LTX-2.3 Foley"
+      "Generative video",
+      "Generative audio"
     ],
     "tags": [
       "AI Video",
@@ -115,7 +112,7 @@
       "Morph",
       "Art Direction"
     ],
-    "description": "Two seamless vertical morph loops built the same way: MiniMax H3-Image stills, MiniMax H3 clips that morph from one still to the next, and generated sound design. One is dark and psychedelic, the other neo-pop and melancholic.",
+    "description": "Two seamless vertical morph loops made with generative image, video and sound: each grows from a handful of art-directed stills that transform one into the next. One is dark and psychedelic, the other neo-pop and melancholic.",
     "cover": "assets/projects/neopop-biotechglitch/cover.jpg",
     "layout": "article",
     "contents": [
@@ -151,34 +148,32 @@
       }
     ],
     "body": [
-      "## Human + Claude",
-      "Both loops were made in conversation with Claude Code, which wrote and ran every ComfyUI graph and script on my workstation. I art directed: one still at a time, one clip at a time, approving or rejecting each before the next was made.",
+      "## Human + AI",
+      "Both loops were made with generative tools running on my own workstation. I art directed: one still at a time, one clip at a time, approving or rejecting each before the next was made.",
       "",
       "## BioTechGlitch",
       "The first loop is dark and enigmatic: biology and technology fused into one material. Pleated coral flesh, cracked porcelain skin, black leather, a single shaft of light and deep black behind everything. Lips open into an eye, a face cracks and sheds into a mushroom, shells grow over a hood, and a pair of earbuds turns into two white doves.",
       "",
-      "It began with stills. Nine keyframes were generated from text alone with MiniMax H3-Image, with no image references, and seven of them made it into the video.",
+      "It began with stills: a set of keyframes, each one designed and approved on its own before any of it moved.",
       "",
       "![The seven BioTechGlitch keyframes](assets/projects/neopop-biotechglitch/biotechglitch-stills.webp)",
       "",
       "The rules came out of the rejections. Glitch overlays were dropped early; anything painterly or classic was thrown out; materials had to be matte and real, never glossy plastic and never wet.",
       "",
       "## From Stills To A Loop",
-      "Each pair of neighbouring stills became one MiniMax H3 clip, pinned to the first still on its first frame and to the next still on its last, so the model has to invent the transformation in between. The seven clips were retimed and spliced into a draft loop.",
-      "",
-      "A draft like that still reads as seven clips. Two video-to-video passes over the whole loop fixed it: the first re-generates the full sequence as one continuous flow, the second runs with a prompt that gives every element something to do, which is where the doves came from. A final pass refines the picture to 864x1536. The loop is 429 frames, just under 18 seconds, and its last frame flows into its first.",
+      "Each keyframe transforms into the next, and the last one flows back into the first. The work was in making it read as one continuous piece of motion and not a chain of separate clips, and in giving every element something to do along the way, which is where the doves came from.",
       "",
       "## Neopop",
-      "The second loop started as a question: what would the same keyframes look like with a neo-pop, melancholic mood? A restyle was not enough. It needed new elements and a new story, so only the method was kept.",
+      "The second loop started as a question: what would the same idea look like with a neo-pop, melancholic mood? A restyle was not enough. It needed new elements and a new story, so only the approach was kept.",
       "",
       "The colour world is dusty bubblegum pink sinking into plum shadow, powder blue and pastel lilac. A paper face under a beanie becomes a heart balloon, then a mirrorball mushroom, a hood with a galaxy inside it, glass flowers growing from an earbud, a mirror cracking open in a palm, and a bubblegum bubble that pops and starts the loop again.",
       "",
       "![The seven Neopop keyframes](assets/projects/neopop-biotechglitch/neopop-stills.webp)",
       "",
-      "This one was built differently in the edit. Instead of regenerating the whole loop, the seven clips were joined one at a time with retiming, stabilising and digital push-ins across each join, then interpolated to 60 fps with GIMM-VFI. The final runs 2,438 frames, a little over 40 seconds.",
+      "This one was finished differently, with more of the work done in the edit: the timing of each transformation, the camera drifting in across the joins, and a smoother final frame rate.",
       "",
       "## Sound",
-      "Neither loop uses library sound. BioTechGlitch has a drone bed and sound design from Stable Audio 3, mixed with the audio MiniMax H3 generates alongside its picture. Neopop has a Stable Audio 3 music loop cut to the exact length of the picture, 135 generated foley cues placed against the motion, and one gum pop made with LTX-2.3 Foley."
+      "Neither loop uses library sound. Both soundtracks were generated and designed for the picture: a drone and sound design for BioTechGlitch, and for Neopop a music loop cut to the exact length of the picture with foley placed against the motion."
     ]
   },
   {

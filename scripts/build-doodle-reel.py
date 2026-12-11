@@ -805,7 +805,7 @@ def main():
     projects = json.loads((ROOT / 'content/manual-projects.json').read_text())
     overrides = json.loads((ROOT / 'content/project-overrides.json').read_text())
     titles = {p['slug']: {**p, **overrides.get(p['slug'], {})}['title'] for p in projects}
-    tools = {REWIND: ['Generative video'], LOOPS: ['MiniMax H3', 'Stable Audio 3'], 'polar-bear-walk': ['MiniMax H3', 'Blender', 'LTX-2.5'], 'dark-forest': ['Hunyuan3D', 'Kimodo', 'Blender'], 'f1r-live-video': ['LTX-2.3', 'Pi3X point cloud'],
+    tools = {REWIND: ['Generative video'], LOOPS: ['Generative video'], 'polar-bear-walk': ['MiniMax H3', 'Blender', 'LTX-2.5'], 'dark-forest': ['Hunyuan3D', 'Kimodo', 'Blender'], 'f1r-live-video': ['LTX-2.3', 'Pi3X point cloud'],
              NOTLD: ['ComfyUI', 'LTX-2'], 'fugi-visualizer': ['Codex', 'WebGL'],
              'trips': ['Flux', 'Runway'], 'daft-punk-cover-art': ['ComfyUI', 'SDXL'], 'cat-walkman': ['SDXL', 'Suno']}
     shots = render_all()
