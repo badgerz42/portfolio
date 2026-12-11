@@ -1,0 +1,380 @@
+{
+  "assets/projects/rewind-fish/rewind-final.mp4": {
+    "src": "assets/generated/strips/rewind-final.webp",
+    "frames": [
+      323,
+      531,
+      1174,
+      1600,
+      1808,
+      2344,
+      2876,
+      3302,
+      3728,
+      3936,
+      4472,
+      5004
+    ],
+    "width": 720,
+    "height": 1280,
+    "fps": 24.0,
+    "total": 5107
+  },
+  "assets/projects/neopop-biotechglitch/biotechglitch-loop.mp4": {
+    "src": "assets/generated/strips/biotechglitch-loop.webp",
+    "frames": [
+      27,
+      53,
+      80,
+      116,
+      170,
+      187,
+      241,
+      268,
+      313,
+      348,
+      366,
+      402
+    ],
+    "width": 720,
+    "height": 1280,
+    "fps": 24.0,
+    "total": 429
+  },
+  "assets/projects/neopop-biotechglitch/neopop-loop.mp4": {
+    "src": "assets/generated/strips/neopop-loop.webp",
+    "frames": [
+      25,
+      153,
+      228,
+      381,
+      483,
+      533,
+      686,
+      736,
+      864,
+      939,
+      1067,
+      1194
+    ],
+    "width": 720,
+    "height": 1280,
+    "fps": 30.0,
+    "total": 1219
+  },
+  "assets/projects/polar-bear-walk/polar-bear-final.mp4": {
+    "src": "assets/generated/strips/polar-bear-final.webp",
+    "frames": [
+      15,
+      25,
+      50,
+      75,
+      85,
+      110,
+      135,
+      145,
+      165,
+      185,
+      205,
+      225
+    ],
+    "width": 1920,
+    "height": 1132,
+    "fps": 24.0,
+    "total": 241
+  },
+  "assets/projects/night-of-the-living-dead-ltx-contest/night-of-the-living-dead-final.mp4": {
+    "src": "assets/generated/strips/night-of-the-living-dead-final.webp",
+    "frames": [
+      165,
+      328,
+      489,
+      764,
+      982,
+      1199,
+      1417,
+      1578,
+      1907,
+      2014,
+      2342,
+      2560
+    ],
+    "width": 1280,
+    "height": 966,
+    "fps": 24.0,
+    "total": 2613
+  },
+  "assets/projects/f1r-live-video/f1r-live-final.mp4": {
+    "src": "assets/generated/strips/f1r-live-final.webp",
+    "frames": [
+      138,
+      976,
+      1393,
+      2086,
+      2358,
+      3196,
+      3613,
+      4168,
+      4578,
+      5278,
+      5688,
+      6243
+    ],
+    "width": 1280,
+    "height": 720,
+    "fps": 24.0,
+    "total": 6660
+  },
+  "assets/projects/dark-forest/dark-forest-final.mp4": {
+    "src": "assets/generated/strips/dark-forest-final.webp",
+    "frames": [
+      42,
+      98,
+      126,
+      182,
+      238,
+      322,
+      378,
+      420,
+      490,
+      546,
+      574,
+      630
+    ],
+    "width": 854,
+    "height": 480,
+    "fps": 24.0,
+    "total": 672
+  },
+  "assets/projects/tavi-medical-animation/tavi-final.mp4": {
+    "src": "assets/generated/strips/tavi-final.webp",
+    "frames": [
+      41,
+      253,
+      377,
+      630,
+      756,
+      966,
+      1048,
+      1216,
+      1469,
+      1551,
+      1719,
+      1930
+    ],
+    "width": 1440,
+    "height": 1080,
+    "fps": 25.0,
+    "total": 2013
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/01-xparticles-animation-test-camera.mp4": {
+    "src": "assets/generated/strips/01-xparticles-animation-test-camera.webp",
+    "frames": [
+      9,
+      22,
+      34,
+      44,
+      59,
+      72,
+      85,
+      91,
+      103,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/02-xparticles-animation-test-camera10.mp4": {
+    "src": "assets/generated/strips/02-xparticles-animation-test-camera10.webp",
+    "frames": [
+      9,
+      22,
+      28,
+      47,
+      59,
+      66,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/03-xparticles-animation-test-camera22.mp4": {
+    "src": "assets/generated/strips/03-xparticles-animation-test-camera22.webp",
+    "frames": [
+      9,
+      22,
+      28,
+      47,
+      59,
+      72,
+      85,
+      91,
+      103,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/04-xparticles-animation-test-camera26a.mp4": {
+    "src": "assets/generated/strips/04-xparticles-animation-test-camera26a.webp",
+    "frames": [
+      9,
+      22,
+      28,
+      47,
+      59,
+      66,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/05-xparticles-animation-test-camera26b.mp4": {
+    "src": "assets/generated/strips/05-xparticles-animation-test-camera26b.webp",
+    "frames": [
+      9,
+      22,
+      28,
+      47,
+      59,
+      66,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/06-xparticles-animation-test-camera27.mp4": {
+    "src": "assets/generated/strips/06-xparticles-animation-test-camera27.webp",
+    "frames": [
+      9,
+      22,
+      28,
+      47,
+      59,
+      72,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/07-xparticles-animation-test-camera28.mp4": {
+    "src": "assets/generated/strips/07-xparticles-animation-test-camera28.webp",
+    "frames": [
+      9,
+      15,
+      28,
+      47,
+      59,
+      72,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/08-xparticles-animation-test-camera31.mp4": {
+    "src": "assets/generated/strips/08-xparticles-animation-test-camera31.webp",
+    "frames": [
+      9,
+      15,
+      28,
+      47,
+      59,
+      72,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/09-xparticles-animation-test-camera40.mp4": {
+    "src": "assets/generated/strips/09-xparticles-animation-test-camera40.webp",
+    "frames": [
+      9,
+      15,
+      28,
+      47,
+      53,
+      72,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  },
+  "assets/artstation/xparticles-challenge-2018-animation-tests-and-explorations/10-xparticles-animation-test-camera45.mp4": {
+    "src": "assets/generated/strips/10-xparticles-animation-test-camera45.webp",
+    "frames": [
+      9,
+      15,
+      28,
+      47,
+      59,
+      72,
+      85,
+      91,
+      110,
+      116,
+      128,
+      141
+    ],
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "total": 151
+  }
+}

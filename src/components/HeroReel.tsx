@@ -1,3 +1,4 @@
+import {ReelLayer} from './SignalLayer'
 import { useEffect, useRef, useState } from 'react';
 import { assetPath } from '../utils/assetPath';
 
@@ -90,7 +91,7 @@ export function HeroReel({
       ) : (
         <img className="hero-reel__video" src={poster} alt="" fetchPriority="high" />
       )}
-      <div className="hero-reel__shade" />
+      {manifest&&<ReelLayer key={String(hasActivated)} shots={manifest.shots} doodle={variant==='reel-doodle'}/>}<div className="hero-reel__shade" />
       {!hasActivated ? (
         <button
           className="hero-reel__play"

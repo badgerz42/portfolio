@@ -124,11 +124,12 @@ test('hero shows the reel with a primary call to action', async ({ page }) => {
 test('local video collections defer playback until selected', async ({ page }) => {
   await page.goto('/projects/x-particles-challenge-2018/');
 
-  await expect(page.locator('.project-video__poster')).toHaveCount(10);
-  await expect(page.locator('.project-video video')).toHaveCount(0);
+  await expect(page.locator('.deck .transport option')).toHaveCount(10);
+  await expect(page.locator('.deck .shots button')).toHaveCount(12);
+  await expect(page.locator('.deck video')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Play X-Particles animation test 01' }).click();
-  await expect(page.locator('.project-video video')).toHaveCount(1);
+  await expect(page.locator('.deck video')).toHaveCount(1);
 });
 
 test('the merged X-Particles project keeps its old URL working', async ({ page }) => {
@@ -364,12 +365,15 @@ test('Dark Forest page has draggable turntables and an inline pass breakdown', a
   await expect(breakdown.locator('.breakdown__stages button')).toHaveCount(5);
 });
 
-test('the homepage process slider keeps the frame shape of the project it shows', async ({ page }) => {
+test('Disco Fish shows both edits in one frame with three cues and a project link', async ({ page }) => {
   await page.goto('/#process');
-  const frame = page.locator('#process .breakdown__frame');
+  const frame = page.locator('#process .edit-frame');
   await frame.scrollIntoViewIfNeeded();
   const box = await frame.boundingBox();
-  expect(box!.width / box!.height).toBeCloseTo(1.6954, 1);
+  expect(box!.width / box!.height).toBeCloseTo(9 / 8, 1);
+  await expect(frame.locator('video')).toHaveAttribute('src', /disco\/comparison\.mp4$/);
+  await expect(page.locator('#process .cut-list button')).toHaveCount(3);
+  await expect(page.locator('#process .edit-cues a')).toHaveAttribute('href', '/projects/rewind-fish/');
 });
 
 test('pages carry readable text, structured data and a share image without JavaScript', async ({ request }) => {

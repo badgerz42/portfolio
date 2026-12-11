@@ -1,0 +1,241 @@
+.process-section.disco {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.08fr);
+  grid-template-areas: 'intro demo' 'cues demo';
+  column-gap: 7vw;
+  row-gap: 1.55rem;
+  padding-block: clamp(3rem, 6vw, 7rem);
+  background:
+    radial-gradient(ellipse at 79% 50%, #111b1c88, transparent 58%), var(--bg);
+}
+.edit-intro {
+  grid-area: intro;
+  align-self: end;
+}
+.edit-intro .eyebrow {
+  margin: 0 0 1.65rem;
+  color: var(--signal);
+  font: 600 clamp(0.7rem, 0.88vw, 1rem) var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+}
+.edit-intro h2 {
+  color: var(--ink);
+  font: 820 clamp(2.1rem, 4.9vw, 6.8rem)/0.98 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.05em;
+  margin: 0;
+  text-transform: uppercase;
+}
+.edit-intro h2 span,
+.edit-cues a,
+.edit-cues button:hover,
+.edit-cues button[aria-current='true'],
+.edit-controls button:hover {
+  color: var(--signal);
+}
+.edit-intro p:last-child {
+  font-size: clamp(0.88rem, 1.1vw, 1.25rem);
+  color: #c6ccc9;
+  line-height: 1.62;
+  margin: 1.35rem 0 0;
+  max-width: 48ch;
+}
+.edit-demo {
+  grid-area: demo;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 73svh);
+  min-width: 0;
+}
+.edit-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font: 600 clamp(0.67rem, 0.85vw, 1rem) var(--font-mono);
+  letter-spacing: 0.07em;
+  color: #b1bfbe;
+  text-transform: uppercase;
+  padding-bottom: 10px;
+}
+.edit-labels span + span {
+  color: var(--signal);
+  padding-left: 12px;
+}
+.edit-frame {
+  position: relative;
+}
+.edit-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9/8;
+  background: black;
+}
+.edit-frame:after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  background: #030303;
+  width: 2px;
+  pointer-events: none;
+}
+.disco button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.disco .edit-toggle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.edit-toggle span {
+  position: relative;
+  z-index: 1;
+  padding: 13px 18px;
+  font: 800 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: black;
+  background: var(--signal);
+  box-shadow: 4px 4px #000;
+}
+.edit-toggle:hover span {
+  background: white;
+}
+.edit-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 11px var(--font-mono);
+  padding-top: 7px;
+}
+.edit-controls button {
+  text-transform: uppercase;
+  min-height: 40px;
+  min-width: 24px;
+}
+.edit-controls output {
+  color: #bac7c3;
+}
+.edit-wave {
+  position: relative;
+  flex: 1;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.edit-wave i {
+  flex: 1;
+  min-width: 0;
+  background: #75827f;
+}
+.edit-wave input {
+  position: absolute;
+  inset: -5px 0;
+  height: 40px;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.edit-wave:focus-within {
+  outline: 1px solid var(--signal);
+}
+.edit-cues {
+  grid-area: cues;
+  align-self: start;
+}
+.cut-list {
+  border-top: 1px solid var(--line);
+}
+.disco .cut-list button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  gap: 1.1rem;
+  min-height: 46px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(0.78rem, 1vw, 1.1rem);
+}
+.cut-list button span,
+.cut-list button b,
+.edit-cues small {
+  color: #9ba9a6;
+  font-weight: 450;
+  font-size: 0.73rem;
+}
+.disco .cut-list button:is(:hover, [aria-current='true']),
+.disco .edit-controls button:hover {
+  color: var(--signal);
+}
+.edit-cues small {
+  display: block;
+  margin: 12px 0 1.7rem;
+}
+.edit-cues a {
+  font-size: 0.84rem;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 820px) {
+  .process-section.disco {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'intro' 'demo' 'cues';
+    gap: 1.3rem;
+  }
+  .edit-intro,
+  .edit-cues {
+    width: min(100%, 73svh);
+    justify-self: center;
+  }
+  .edit-intro .eyebrow {
+    margin-bottom: 1rem;
+  }
+  .edit-intro h2 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+  .edit-intro p:last-child {
+    margin-top: 1rem;
+  }
+  .edit-controls {
+    gap: 7px;
+  }
+  .edit-wave i:nth-child(even) {
+    display: none;
+  }
+}
+.edit-intro {
+  container-type: inline-size;
+}
+.edit-intro h2 {
+  font-size: min(12.1cqw, 6.8rem);
+}
+.edit-note {
+  display: block;
+  color: #aab4ae;
+  font-size: 11px;
+  margin: 0 0 11px;
+}
+.edit-cues a {
+  display: inline-block;
+  margin-top: 1.55rem;
+}
+.process-section.disco {
+  padding-block: clamp(3rem, 4.7vw, 7rem);
+}
+@media (max-width: 820px) {
+  .edit-intro {
+    width: min(100%, 73svh);
+  }
+  .edit-intro h2 {
+    font-size: min(11cqw, 3rem);
+  }
+}

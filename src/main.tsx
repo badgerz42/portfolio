@@ -22,3 +22,5 @@ flushSync(() => {
     </React.StrictMode>
   );
 });
+import './styles/signal.css';
+import './styles/deck.css';

@@ -1,3 +1,5 @@
+import {assetPath} from '../utils/assetPath'
+import {TileLayer} from './SignalLayer'
 import { useEffect, useRef, useState } from 'react';
 import type { PortfolioProject, ProjectKind } from '../data/projects';
 import { projectHref } from '../utils/routes';
@@ -110,7 +112,7 @@ function WorkTile({ project, index, count, immediate }: { project: PortfolioProj
             eager={lead}
             focus={project.coverFocus}
           />
-          <HoverLoop slug={slug} active={active} />
+          <HoverLoop slug={slug} active={active} /><TileLayer project={project} hover={active}/>
         </div>
         {badges.length > 0 ? (
           <div className="work-tile__badges" aria-hidden="true">
@@ -225,7 +227,7 @@ function ArchiveList({
         {hovered ? (
           <div className="archive__preview-frame is-active" key={hovered}>
             <img src={projectThumb(hovered).fallback} alt="" decoding="async" />
-            <video src={projectLoop(hovered)} muted loop playsInline autoPlay />
+            <video src={projectLoop(hovered)} muted loop playsInline autoPlay /><img className="archive-z" src={assetPath("assets/generated/depth/"+hovered+".webp")} alt="Estimated depth" />
           </div>
         ) : null}
       </div>
@@ -261,7 +263,7 @@ export function WorkShowcase({ featured, archive }: { featured: PortfolioProject
       </div>
 
       {visibleFeatured.length > 0 ? (
-        <div className="work-bento">
+        <div className="work-bento" key={filter}>
           {visibleFeatured.map((project, index) => (
             <WorkTile
               project={project}

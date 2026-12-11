@@ -1,7 +1,8 @@
+import {SignalProvider,DebugSwitch} from './components/SignalLayer'
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArticleIndex } from './components/ArticleIndex';
 import { AsciiBunny } from './components/AsciiBunny';
-import { BreakdownSlider } from './components/BreakdownSlider';
+import { DiscoProcess } from './components/DiscoProcess';
 import { ContactBlock } from './components/ContactBlock';
 import { ContentPage } from './components/ContentPage';
 import { GlitchText } from './components/GlitchText';
@@ -13,7 +14,7 @@ import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { SocialIcons } from './components/SocialIcons';
 import { WorkShowcase } from './components/WorkShowcase';
 import { articles, featuredArticle, getArticle, getPage, pages } from './data/content';
-import { archiveProjects, featuredProjects, getProject, projects } from './data/projects';
+import { archiveProjects, featuredProjects, getProject } from './data/projects';
 import { availability, contactEmail, profileFacts } from './data/profile';
 import { useReveal } from './hooks/useReveal';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
@@ -39,13 +40,6 @@ const navLinks: Array<{ href: string; label: string; section: HomeSection }> = [
   { href: homeSectionHref('contact'), label: 'Contact', section: 'contact' }
 ];
 
-
-const processSteps = [
-  { title: 'Concept / Reference', text: 'Reference pulls, boards and timing locked to picture and sound before anything renders.' },
-  { title: 'Structure', text: '3D blockouts, pose and depth guides, so generated passes follow the camera and the performance.' },
-  { title: 'Generate / Simulate', text: 'ComfyUI graphs, LTX-2, X-Particles and cloth sims, iterated as short tests instead of long gambles.' },
-  { title: 'Comp / Deliver', text: 'Cleanup, grade and conform back into the original edit, delivered as masters.' }
-];
 
 function parseRouteValue(cleaned: string): Route {
   if (cleaned.startsWith('articles/')) return { type: 'article', slug: cleaned.replace('articles/', '') };
@@ -144,6 +138,19 @@ function useRouteMetadata(metadata: RouteMetadata) {
   }, [metadata]);
 }
 
+function Cipher({text}:{text:string}){
+ const [value,setValue]=useState(text)
+ const timer=useRef(0)
+ useEffect(()=>()=>clearInterval(timer.current),[])
+ return <span aria-label={text} onPointerEnter={()=>{
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ let n=0;clearInterval(timer.current)
+ timer.current=window.setInterval(()=>{
+ setValue(text.slice(0,n)+text.slice(n).replace(/./g,()=>'01$&@+%?'[Math.floor(Math.random()*8)]))
+ if(n++>=text.length)clearInterval(timer.current)
+ },28)
+ }}>{value}</span>
+}
 function SiteNav({ activeSection }: { activeSection?: HomeSection }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 24);
@@ -158,10 +165,10 @@ function SiteNav({ activeSection }: { activeSection?: HomeSection }) {
   return (
     <header className={`site-nav${isScrolled ? ' site-nav--scrolled' : ''}${isMenuOpen ? ' site-nav--open' : ''}`}>
       <a className="site-nav__brand" href={homeHref}>
-        <span>VLAD MAFTEI</span>
+        <span>VLAD MAFTEI<i className="prompt-caret">_</i></span>
         <small><b>VFX</b><b>/</b><b>3D</b><b>/</b><b>AI</b></small>
       </a>
-      <button className="site-nav__toggle" type="button" aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen((current) => !current)}>
+      <DebugSwitch/><button className="site-nav__toggle" type="button" aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen((current) => !current)}>
         <span />
         <span />
         <span />
@@ -175,7 +182,7 @@ function SiteNav({ activeSection }: { activeSection?: HomeSection }) {
             key={link.href}
             onClick={() => setIsMenuOpen(false)}
           >
-            {link.label}
+            <Cipher text={link.label}/>
           </a>
         ))}
       </nav>
@@ -283,7 +290,6 @@ function HomePage() {
   const [reelProgress, setReelProgress] = useState(0);
   const activeBunny = useActiveHomeBunny();
   const activeSection = useActiveHomeSection();
-  const breakdownProject = projects.find((project) => project.breakdown?.length);
   useReveal('home');
 
   return (
@@ -303,7 +309,7 @@ function HomePage() {
           <div className="hero-hud">
             <div className="hero-hud__lines">
               <NowPlaying shot={nowPlaying} />
-              <HeroTerminalLine />
+              <HeroTerminalLine /><small className="keys">J / K / L　−1s / pause / +1s　 ·　1–4 sections　 ·　B bunny</small>
             </div>
             <div className="hero-hud__meta">
               <div className="hero-hud__controls">
@@ -318,7 +324,11 @@ function HomePage() {
                   {reelPaused ? '[PLAY]' : '[PAUSE]'}
                 </button>
               </div>
-              <div className="hero-reel__progress" aria-hidden="true">
+              <div className="hero-reel__progress">
+                <input type="range" min="0" max="1" step="0.001" aria-label="Seek reel" value={reelProgress} onChange={(e)=>{
+                  const v=heroRef.current?.querySelector('video')
+                  if(v&&Number.isFinite(v.duration)){v.currentTime=v.duration*Number(e.target.value);setReelProgress(Number(e.target.value))}
+                }}/>
                 <span style={{ transform: `scaleX(${reelProgress})` }} />
               </div>
             </div>
@@ -354,25 +364,7 @@ function HomePage() {
         <WorkShowcase featured={featuredProjects} archive={archiveProjects} />
       </section>
 
-      <section id="process" className="process-section" aria-labelledby="process-title">
-        <SectionHeader eyebrow="PROCESS" titleId="process-title" title="Pipeline, not prompts">
-          <p>
-            AI shots are steered by structure: a 3D render, a pose or a depth pass locks performance, framing
-            and timing before a model touches the look. Drag through the passes from{' '}
-            {breakdownProject ? <a href={projectHref(breakdownProject.slug ?? '')}>{breakdownProject.title}</a> : 'a recent shot'}.
-          </p>
-        </SectionHeader>
-        {breakdownProject?.breakdown ? <BreakdownSlider pairs={breakdownProject.breakdown} title={breakdownProject.title} ratio={breakdownProject.breakdownRatio} /> : null}
-        <ol className="process-steps">
-          {processSteps.map((step, index) => (
-            <li key={step.title} data-reveal>
-              <span>_{String(index + 1).padStart(2, '0')}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <DiscoProcess />
 
       {articles.length > 0 ? (
         <section id="articles" className="articles-section" aria-labelledby="articles-title">
@@ -482,13 +474,13 @@ export function App() {
   useRouteMetadata(metadata);
 
   return (
-    <main className="site-shell">
+    <SignalProvider><main className="site-shell">
       <div className="crt-overlay" aria-hidden="true" />
       {route.type === 'article' && article ? <ContentPage document={article} /> : null}
       {route.type === 'page' && page ? <ContentPage document={page} /> : null}
       {route.type === 'project' && project ? <ProjectDetailPage project={project} previousProject={previousProject} nextProject={nextProject} /> : null}
       {route.type === 'home' ? <HomePage /> : null}
       {((route.type === 'article' && !article) || (route.type === 'page' && !page) || (route.type === 'project' && !project)) ? <NotFoundPage /> : null}
-    </main>
+    </main></SignalProvider>
   );
 }

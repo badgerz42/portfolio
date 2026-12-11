@@ -1,44 +1,78 @@
+import { DebugSwitch, ClipReadout } from './SignalLayer';
 import { useState } from 'react';
 import { AsciiBunny } from './AsciiBunny';
 import type { PortfolioProject } from '../data/projects';
 import { assetPath } from '../utils/assetPath';
-import { ContentRenderer, extractContentEmbeds, extractContentHeadings, extractContentImages } from './ContentRenderer';
+import {
+  ContentRenderer,
+  extractContentEmbeds,
+  extractContentHeadings,
+  extractContentImages,
+} from './ContentRenderer';
 import { TurntableViewer } from './TurntableViewer';
 import { homeHref, homeSectionHref, projectHref } from '../utils/routes';
 import { imagePresentation } from '../utils/imagePreview';
-import { ProjectContentsNav, type ProjectContentsItem } from './ProjectContentsNav';
+import {
+  ProjectContentsNav,
+  type ProjectContentsItem,
+} from './ProjectContentsNav';
 import { ImageViewer, type ViewerImage } from './ImageViewer';
 import { BreakdownSlider } from './BreakdownSlider';
 import { useReveal } from '../hooks/useReveal';
 import { ProjectThumb } from './ProjectThumb';
-import { viewTransitionName } from '../utils/projectMedia';
+import { ProjectDeck, hasStrip } from './ProjectDeck';
 
 type ProjectVideoData = NonNullable<PortfolioProject['videos']>[number];
 
-function ProjectVideo({ projectTitle, video, index }: { projectTitle: string; video: ProjectVideoData; index: number }) {
+function ProjectVideo({
+  projectTitle,
+  video,
+  index,
+}: {
+  projectTitle: string;
+  video: ProjectVideoData;
+  index: number;
+}) {
   const [isLoaded, setIsLoaded] = useState(false);
   // 9:16 films stay inside the 16:9 frame their poster used instead of growing to their own height.
   const [isPortrait, setIsPortrait] = useState(false);
-  const isLocal = /\.(mp4|webm|mov)(\?|#|$)/i.test(video.url) || video.url.startsWith('assets/');
+  const isLocal =
+    /\.(mp4|webm|mov)(\?|#|$)/i.test(video.url) ||
+    video.url.startsWith('assets/');
   const title = video.title ?? `${projectTitle} video ${index + 1}`;
 
   return (
     <article className="project-video">
       {isLocal && !isLoaded ? (
-        <button className="project-video__poster" type="button" onClick={() => setIsLoaded(true)} aria-label={`Play ${title}`}>
-          {video.poster ? <img src={assetPath(video.poster)} alt="" loading="lazy" /> : null}
+        <button
+          className="project-video__poster"
+          type="button"
+          onClick={() => setIsLoaded(true)}
+          aria-label={`Play ${title}`}
+        >
+          {video.poster ? (
+            <img src={assetPath(video.poster)} alt="" loading="lazy" />
+          ) : null}
           <span>PLAY VIDEO</span>
         </button>
       ) : isLocal ? (
-        <video
-          src={assetPath(video.url)}
-          poster={video.poster ? assetPath(video.poster) : undefined}
-          controls
-          autoPlay
-          preload="metadata"
-          className={isPortrait ? 'is-portrait' : undefined}
-          onLoadedMetadata={(event) => setIsPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth)}
-        />
+        <>
+          <video
+            src={assetPath(video.url)}
+            poster={video.poster ? assetPath(video.poster) : undefined}
+            controls
+            autoPlay
+            preload="metadata"
+            className={isPortrait ? 'is-portrait' : undefined}
+            onLoadedMetadata={(event) =>
+              setIsPortrait(
+                event.currentTarget.videoHeight >
+                  event.currentTarget.videoWidth,
+              )
+            }
+          />
+          <ClipReadout />
+        </>
       ) : (
         <iframe
           src={video.url}
@@ -48,7 +82,11 @@ function ProjectVideo({ projectTitle, video, index }: { projectTitle: string; vi
           allowFullScreen
         />
       )}
-      <a href={isLocal ? assetPath(video.url) : video.url} target="_blank" rel="noreferrer">
+      <a
+        href={isLocal ? assetPath(video.url) : video.url}
+        target="_blank"
+        rel="noreferrer"
+      >
         {video.title ?? `Open ${video.platform ?? 'video'} source`}
       </a>
     </article>
@@ -58,7 +96,7 @@ function ProjectVideo({ projectTitle, video, index }: { projectTitle: string; vi
 export function ProjectDetailPage({
   project,
   previousProject,
-  nextProject
+  nextProject,
 }: {
   project: PortfolioProject;
   previousProject?: PortfolioProject;
@@ -67,7 +105,7 @@ export function ProjectDetailPage({
   const [isTextHidden, setIsTextHidden] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
   const gallery = project.gallery?.length ? project.gallery : [project.cover];
-  const videos = project.videos ?? [];
+  const videos = (project.videos ?? []).filter((v) => !hasStrip(v));
   // Role and tags overlap ("CREATURE ANIMATION" vs "Creature" / "Animation"), so keep distinct items only.
   const roleParts = (project.role ?? '')
     .split('/')
@@ -78,109 +116,162 @@ export function ProjectDetailPage({
       .join(' ')
       .toLowerCase()
       .split(/[^a-z0-9]+/)
-      .filter((word) => word.length > 1)
+      .filter((word) => word.length > 1),
   );
   const extraTags = (project.tags ?? [])
     .map((item) => item.trim())
     .filter((item) => {
       if (!item || item.toLowerCase() === 'latest') return false;
-      const words = item.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 1);
+      const words = item
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((word) => word.length > 1);
       return words.length === 0 || !words.every((word) => roleWords.has(word));
     });
-  const meta = [...new Map(
-    [project.year, ...roleParts, ...extraTags]
-      .filter((item): item is string => Boolean(item))
-      .map((item) => [item.toLowerCase(), item] as const)
-  ).values()].slice(0, 6);
+  const meta = [
+    ...new Map(
+      [project.year, ...roleParts, ...extraTags]
+        .filter((item): item is string => Boolean(item))
+        .map((item) => [item.toLowerCase(), item] as const),
+    ).values(),
+  ].slice(0, 6);
   const slug = project.slug ?? '';
   useReveal(slug);
-  const terminalLines = [
-    `$ cd ./projects/${slug}`,
-    ...(project.tools ?? []).slice(0, 4).map((tool) => `$ launch ${tool.toLowerCase().replace(/[^a-z0-9.+]+/g, '-')}`),
-    '$ render --final --aov beauty,depth',
-    '$ status: delivered \u2713'
-  ];
-  const body = Array.isArray(project.body) ? project.body.join('\n') : project.body;
+  const body = Array.isArray(project.body)
+    ? project.body.join('\n')
+    : project.body;
   const isArticleLayout = project.layout === 'article';
   const contentImages = body ? extractContentImages(body) : [];
   const bodyEmbeds = body ? extractContentEmbeds(body) : [];
-  const breakdownSlider = project.breakdown?.length
-    ? <BreakdownSlider pairs={project.breakdown} title={project.title} ratio={project.breakdownRatio} />
-    : null;
+  const breakdownSlider = project.breakdown?.length ? (
+    <BreakdownSlider
+      pairs={project.breakdown}
+      title={project.title}
+      ratio={project.breakdownRatio}
+    />
+  ) : null;
   const embeds = {
     breakdown: breakdownSlider,
-    turntables: project.turntables?.length ? <TurntableViewer turntables={project.turntables} title={project.title} /> : null
+    turntables: project.turntables?.length ? (
+      <TurntableViewer turntables={project.turntables} title={project.title} />
+    ) : null,
   };
   const viewerImages: ViewerImage[] = [
-    ...(isArticleLayout ? [] : gallery.map((src, index) => ({ src, alt: `${project.title} artwork ${index + 1}` }))),
+    ...(isArticleLayout
+      ? []
+      : gallery.map((src, index) => ({
+          src,
+          alt: `${project.title} artwork ${index + 1}`,
+        }))),
     ...contentImages.map((item, index) => ({
       src: item.src,
-      alt: item.alt || `${project.title} process image ${index + 1}`
-    }))
+      alt: item.alt || `${project.title} process image ${index + 1}`,
+    })),
   ];
-  const contents: ProjectContentsItem[] = project.contents ?? (body
-    ? extractContentHeadings(body)
-      .filter((heading) => heading.level === 2)
-      .slice(0, 4)
-      .map((heading) => ({ label: heading.text.toUpperCase(), target: heading.id }))
-    : []);
+  const contents: ProjectContentsItem[] =
+    project.contents ??
+    (body
+      ? extractContentHeadings(body)
+          .filter((heading) => heading.level === 2)
+          .slice(0, 4)
+          .map((heading) => ({
+            label: heading.text.toUpperCase(),
+            target: heading.id,
+          }))
+      : []);
   const openImage = (src: string) => {
     const index = viewerImages.findIndex((item) => item.src === src);
     if (index >= 0) setActiveImageIndex(index);
   };
 
   return (
-    <article className={`content-page project-detail-page${isArticleLayout ? ' project-detail-page--article' : ''}${isTextHidden ? ' project-detail-page--text-hidden' : ''}`}>
+    <article
+      className={`content-page project-detail-page${isArticleLayout ? ' project-detail-page--article' : ''}${isTextHidden ? ' project-detail-page--text-hidden' : ''}`}
+    >
       <nav className="content-nav" aria-label="Project navigation">
         <a href={homeHref}>&lt; HOME</a>
-        <span className="content-nav__sep" aria-hidden="true">/</span>
+        <span className="content-nav__sep" aria-hidden="true">
+          /
+        </span>
         <a href={homeSectionHref('work')}>WORK</a>
         {project.sourceUrl ? (
           <>
-            <span className="content-nav__sep" aria-hidden="true">/</span>
-            <a href={project.sourceUrl} target="_blank" rel="noreferrer">{project.sourceLabel ?? 'ARTSTATION'}</a>
+            <span className="content-nav__sep" aria-hidden="true">
+              /
+            </span>
+            <a href={project.sourceUrl} target="_blank" rel="noreferrer">
+              {project.sourceLabel ?? 'ARTSTATION'}
+            </a>
           </>
         ) : null}
+        <DebugSwitch />
       </nav>
 
       <div className="project-utility-rail">
+        <span className="route-label">
+          <b>./</b>
+          {slug}
+          <i>_</i>
+        </span>
         <div className="project-view-tools" aria-label="Project view controls">
-          <button type="button" aria-pressed={isTextHidden} onClick={() => setIsTextHidden((current) => !current)}>
+          <button
+            type="button"
+            aria-pressed={isTextHidden}
+            onClick={() => setIsTextHidden((current) => !current)}
+          >
             {isTextHidden ? 'SHOW TEXT' : 'HIDE TEXT'}
           </button>
-          {project.sourceUrl ? (
-            <a href={project.sourceUrl} target="_blank" rel="noreferrer">
-              OPEN {project.sourceLabel ?? (project.sourceUrl.includes('artstation') ? 'ARTSTATION' : 'SOURCE')}
-            </a>
-          ) : null}
         </div>
         <ProjectContentsNav items={contents} />
       </div>
 
-      <div className="project-cover" style={{ viewTransitionName: viewTransitionName(slug) }}>
-        <ProjectThumb slug={slug} alt="" sizes="100vw" eager focus={project.coverFocus} />
-      </div>
+      <ProjectDeck
+        key={slug}
+        project={project}
+        images={viewerImages}
+        open={openImage}
+      />
 
       <header className="content-hero project-detail-hero">
         <p className="eyebrow">_PROJECT DOSSIER</p>
         <div className="project-title-shell">
-          <pre className="project-title-shell__terminal" aria-hidden="true">
-            {terminalLines.join('\n')}
-          </pre>
           <h1>{project.title}</h1>
         </div>
         <p className="content-hero__meta">{meta.join(' / ')}</p>
-        {project.description ? <p className="content-hero__excerpt">{project.description}</p> : null}
+        {!!project.tools?.length && (
+          <details className="pipeline">
+            <summary>
+              Pipeline <span>[{project.tools.length}]</span>
+            </summary>
+            <ul>
+              {project.tools.map((tool) => (
+                <li key={tool}>{tool}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {project.description ? (
+          <p className="content-hero__excerpt">{project.description}</p>
+        ) : null}
       </header>
 
       {videos.length > 0 ? (
-        <section className="project-videos" aria-label={`${project.title} videos`}>
+        <section
+          className="project-videos"
+          aria-label={`${project.title} videos`}
+        >
           <p className="eyebrow">_VIDEO SIGNALS</p>
           <div className="project-video-stage">
-            {project.slug === 'night-of-the-living-dead-ltx-contest' ? <AsciiBunny variant="zombie" /> : null}
-            <div className={`project-video-grid${videos.length === 1 ? ' project-video-grid--single' : ''}`}>
+            <div
+              className={`project-video-grid${videos.length === 1 ? ' project-video-grid--single' : ''}`}
+            >
               {videos.map((video, index) => (
-                <ProjectVideo projectTitle={project.title} video={video} index={index} key={`${video.url}-${index}`} />
+                <ProjectVideo
+                  projectTitle={project.title}
+                  video={video}
+                  index={index}
+                  key={`${video.url}-${index}`}
+                />
               ))}
             </div>
           </div>
@@ -188,14 +279,32 @@ export function ProjectDetailPage({
       ) : null}
 
       {!isArticleLayout ? (
-        <section className="project-gallery" aria-label={`${project.title} gallery`}>
+        <section
+          className="project-gallery"
+          aria-label={`${project.title} gallery`}
+        >
           {gallery.map((image, index) => {
             const presentation = imagePresentation(image);
             return (
-              <figure className="content-image scanline-image" key={`${image}-${index}`}>
+              <figure
+                className="content-image scanline-image"
+                key={`${image}-${index}`}
+              >
                 {index === 0 ? <AsciiBunny variant="project" /> : null}
-                <button className="project-gallery__image-link" type="button" aria-haspopup="dialog" aria-label={`Inspect ${project.title} artwork ${index + 1} full resolution`} onClick={() => openImage(image)}>
-                  <img src={assetPath(presentation.src)} alt={`${project.title} artwork ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} width={presentation.width} height={presentation.height} />
+                <button
+                  className="project-gallery__image-link"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`Inspect ${project.title} artwork ${index + 1} full resolution`}
+                  onClick={() => openImage(image)}
+                >
+                  <img
+                    src={assetPath(presentation.src)}
+                    alt={`${project.title} artwork ${index + 1}`}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    width={presentation.width}
+                    height={presentation.height}
+                  />
                   <span>INSPECT FULL RESOLUTION</span>
                 </button>
               </figure>
@@ -205,25 +314,47 @@ export function ProjectDetailPage({
       ) : null}
 
       {body ? (
-        <section className="project-breakdown" aria-label={`${project.title} breakdown`}>
+        <section
+          className="project-breakdown"
+          aria-label={`${project.title} breakdown`}
+        >
           {project.slug === 'fugi-visualizer' ? (
             <div className="f1r-love-bunny-field" aria-hidden="true">
               <AsciiBunny variant="love" />
             </div>
           ) : null}
-          {project.breakdown?.length && !bodyEmbeds.includes('breakdown') ? breakdownSlider : null}
-          <ContentRenderer body={body} onImageOpen={openImage} embeds={embeds} />
+          {project.breakdown?.length && !bodyEmbeds.includes('breakdown')
+            ? breakdownSlider
+            : null}
+          <ContentRenderer
+            body={body}
+            onImageOpen={openImage}
+            embeds={embeds}
+          />
         </section>
       ) : null}
 
       {previousProject && nextProject ? (
         <footer className="project-exit-nav" aria-label="More projects">
-          <a className="project-exit-nav__previous" href={projectHref(previousProject.slug ?? '')}>
+          <a
+            className="project-exit-nav__previous"
+            href={projectHref(previousProject.slug ?? '')}
+          >
+            <ProjectThumb slug={previousProject.slug!} alt="" sizes="350px" />
             <span>&larr; PREVIOUS PROJECT</span>
             <strong>{previousProject.title}</strong>
           </a>
-          <a className="project-exit-nav__archive" href={homeSectionHref('work')}>WORK ARCHIVE</a>
-          <a className="project-exit-nav__next" href={projectHref(nextProject.slug ?? '')}>
+          <a
+            className="project-exit-nav__archive"
+            href={homeSectionHref('work')}
+          >
+            WORK ARCHIVE
+          </a>
+          <a
+            className="project-exit-nav__next"
+            href={projectHref(nextProject.slug ?? '')}
+          >
+            <ProjectThumb slug={nextProject.slug!} alt="" sizes="350px" />
             <span>NEXT PROJECT &rarr;</span>
             <strong>{nextProject.title}</strong>
           </a>

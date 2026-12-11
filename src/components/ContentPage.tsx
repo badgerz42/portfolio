@@ -1,3 +1,4 @@
+import {DebugSwitch} from './SignalLayer'
 import { useState } from 'react';
 import type { ContentDocument } from '../data/content';
 import { assetPath } from '../utils/assetPath';
@@ -49,7 +50,7 @@ export function ContentPage({ document }: { document: ContentDocument }) {
         ) : null}
         <span className="content-nav__sep" aria-hidden="true">/</span>
         <a href={homeSectionHref('work')}>WORK</a>
-      </nav>
+      <DebugSwitch/></nav>
 
       <header className={`content-hero content-dossier-hero content-dossier-hero--${document.kind}`}>
         <p className="eyebrow">_{document.kind === 'article' ? 'ARTICLE DOSSIER' : 'PAGE DOSSIER'}</p>
