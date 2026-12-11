@@ -1,5 +1,196 @@
 [
   {
+    "slug": "rewind-fish",
+    "title": "Rewind - Disco Fish",
+    "year": "2026",
+    "role": "AI MUSIC VIDEO / CHARACTER ANIMATION / EDIT",
+    "tools": [
+      "Claude Code",
+      "ComfyUI",
+      "MiniMax H3",
+      "MiniMax H3-Image",
+      "ChatGPT",
+      "Demucs",
+      "FlashVSR",
+      "Ideogram 4.6",
+      "GIMM-VFI",
+      "Python + OpenCV"
+    ],
+    "tags": [
+      "Latest",
+      "Music Video",
+      "AI Video",
+      "Character",
+      "Lip Sync"
+    ],
+    "description": "A 3:33 vertical music video starring a crepe-paper goldfish in headphones who turns into a whole disco act. Every shot was generated with MiniMax H3 on my workstation, lip-synced to the song and chained take to take. It also grew a strange human cousin, cut like a disco trailer.",
+    "cover": "assets/projects/rewind-fish/cover.jpg",
+    "layout": "article",
+    "contents": [
+      {
+        "label": "CONCEPT",
+        "target": "a-one-fish-disco-act"
+      },
+      {
+        "label": "SINGING",
+        "target": "a-fish-that-sings"
+      },
+      {
+        "label": "FINISH",
+        "target": "finishing-the-film"
+      },
+      {
+        "label": "FISH-MAN",
+        "target": "variation-the-fish-man"
+      },
+      {
+        "label": "EDIT",
+        "target": "the-disco-edit"
+      }
+    ],
+    "videos": [
+      {
+        "title": "Rewind, full music video (3:33)",
+        "url": "assets/projects/rewind-fish/rewind-final.mp4",
+        "platform": "local",
+        "poster": "assets/projects/rewind-fish/rewind-final.poster.jpg"
+      }
+    ],
+    "body": [
+      "## Human + Claude",
+      "This video was made in conversation with Claude Code. Claude wrote and ran every script and ComfyUI graph on my workstation; my part was the brief, the taste and the word no. Every take landed in front of me and most of them were sent back, often loudly.",
+      "",
+      "## A One-Fish Disco Act",
+      "The star is a goldfish made of crumpled crepe paper who loves this song and never takes its headphones off. Showing the same fish dancing for three and a half minutes would be boring, so over one song it becomes a whole disco act: singer, bassist, drummer, diva and DJ, with a new outfit for every hook. Everything it wears or plays is paper craft too: foil, tissue, card and origami.",
+      "",
+      "![Wardrobe: plain fish, gold jacket, pink mic, mirrorball](assets/projects/rewind-fish/looks-wardrobe.webp)",
+      "",
+      "The look stays fixed, with a magenta key light, a teal rim and the headphones as its signature. The outfit, the prop, the backdrop and the camera change around it.",
+      "",
+      "![Later in the song: diva, hair curlers on a phone cord, skateboard, the finale](assets/projects/rewind-fish/looks-worlds.webp)",
+      "",
+      "## Cartoon Rules",
+      "The video is made for phones, so the hook is in the first second: the fish is squashed flat against the glass of the screen, slides down it and bounces back up wearing its headphones as if nothing happened.",
+      "",
+      "Getting there took a set of rules that every later sequence follows. One gag per sequence, with a setup and a payoff. Smooth, rubbery full animation, never a list of hits timed to the music. Every action has to make sense for a slightly clumsy fish that loves the song and is trying to stay cool. And the camera always moves: arcs, push-ins and pull-outs that change the composition inside the shot.",
+      "",
+      "## A Fish That Sings",
+      "The singing is generated, not animated. The vocals were separated from the song with Demucs, and each section of that vocal stem drives MiniMax H3 so the mouth follows the words. Each sequence starts on the real last frame of the one before it, so the film is one continuous chain of takes with no cut the model did not make itself.",
+      "",
+      "The starting stills came from MiniMax H3-Image, with ChatGPT stepping in for the squashed face on the glass, which no local model would exaggerate enough.",
+      "",
+      "## Finishing The Film",
+      "The approved takes were refined with a second, lighter MiniMax H3 pass at 864x1536, then upscaled to 1080x1920 with FlashVSR and colour matched at the hard cuts. The last frame flows back into the first, so the video loops.",
+      "",
+      "## News From The Aquarium",
+      "For the release I also made short promo gags. This one is a breaking-news bulletin from the aquarium: a viral video is making fish behave strangely, and specialists say there is no cure.",
+      "",
+      "::video[Promo reel: the aquarium news bulletin](assets/projects/rewind-fish/news-anchor-reel.mp4)",
+      "",
+      "## Variation: The Fish-Man",
+      "One promo test went somewhere else entirely. I ran stills of the fish through Ideogram 4.6 with a LoRA trained on exaggerated yearbook portraits, and the fish came back as a man: the same headphones, gold jacket and fins, with a warped human face.",
+      "",
+      "![Fish stills pushed through the yearbook-portrait LoRA](assets/projects/rewind-fish/fish-man-stills.webp)",
+      "",
+      "The first one got the same treatment as the fish. Four sung takes of MiniMax H3, each generated from the last 22 frames of the previous one, give 27 seconds of him singing and dancing to the chorus in one unbroken shot.",
+      "",
+      "::video[The fish-man, four chained takes, unedited](assets/projects/rewind-fish/fish-man-unedited.mp4)",
+      "",
+      "## The Disco Edit",
+      "One static shot is not an edit, so the cut was built in code. A Python script tracks his head, reads the beat grid of the song and renders every camera move procedurally: eased zooms on the beat, a camera flash on the wink, half-beat cuts between eyes and mouth, a crash zoom, and an ending where his face rises from the bottom of the frame one band per beat.",
+      "",
+      "It took 21 versions. The notes were the ones any editor gets: stop cutting at random, keep the face in the middle of the frame, fewer flashes, zoom instead of cut.",
+      "",
+      "::video[The fish-man, disco edit](assets/projects/rewind-fish/fish-man-disco-edit.mp4)"
+    ]
+  },
+  {
+    "slug": "biotechglitch-neopop",
+    "title": "BioTechGlitch + Neopop",
+    "year": "2026",
+    "role": "AI VIDEO / MORPH LOOPS / SOUND DESIGN",
+    "tools": [
+      "Claude Code",
+      "ComfyUI",
+      "MiniMax H3-Image",
+      "MiniMax H3",
+      "GIMM-VFI",
+      "Stable Audio 3",
+      "LTX-2.3 Foley"
+    ],
+    "tags": [
+      "AI Video",
+      "Loop",
+      "Morph",
+      "Art Direction"
+    ],
+    "description": "Two seamless vertical morph loops built the same way: MiniMax H3-Image stills, MiniMax H3 clips that morph from one still to the next, and generated sound design. One is dark and psychedelic, the other neo-pop and melancholic.",
+    "cover": "assets/projects/neopop-biotechglitch/cover.jpg",
+    "layout": "article",
+    "contents": [
+      {
+        "label": "BIOTECHGLITCH",
+        "target": "biotechglitch"
+      },
+      {
+        "label": "MORPH",
+        "target": "from-stills-to-a-loop"
+      },
+      {
+        "label": "NEOPOP",
+        "target": "neopop"
+      },
+      {
+        "label": "SOUND",
+        "target": "sound"
+      }
+    ],
+    "videos": [
+      {
+        "title": "BioTechGlitch, seamless loop (18 seconds)",
+        "url": "assets/projects/neopop-biotechglitch/biotechglitch-loop.mp4",
+        "platform": "local",
+        "poster": "assets/projects/neopop-biotechglitch/biotechglitch-loop.poster.jpg"
+      },
+      {
+        "title": "Neopop, seamless loop (41 seconds)",
+        "url": "assets/projects/neopop-biotechglitch/neopop-loop.mp4",
+        "platform": "local",
+        "poster": "assets/projects/neopop-biotechglitch/neopop-loop.poster.jpg"
+      }
+    ],
+    "body": [
+      "## Human + Claude",
+      "Both loops were made in conversation with Claude Code, which wrote and ran every ComfyUI graph and script on my workstation. I art directed: one still at a time, one clip at a time, approving or rejecting each before the next was made.",
+      "",
+      "## BioTechGlitch",
+      "The first loop is dark and enigmatic: biology and technology fused into one material. Pleated coral flesh, cracked porcelain skin, black leather, a single shaft of light and deep black behind everything. Lips open into an eye, a face cracks and sheds into a mushroom, shells grow over a hood, and a pair of earbuds turns into two white doves.",
+      "",
+      "It began with stills. Nine keyframes were generated from text alone with MiniMax H3-Image, with no image references, and seven of them made it into the video.",
+      "",
+      "![The seven BioTechGlitch keyframes](assets/projects/neopop-biotechglitch/biotechglitch-stills.webp)",
+      "",
+      "The rules came out of the rejections. Glitch overlays were dropped early; anything painterly or classic was thrown out; materials had to be matte and real, never glossy plastic and never wet.",
+      "",
+      "## From Stills To A Loop",
+      "Each pair of neighbouring stills became one MiniMax H3 clip, pinned to the first still on its first frame and to the next still on its last, so the model has to invent the transformation in between. The seven clips were retimed and spliced into a draft loop.",
+      "",
+      "A draft like that still reads as seven clips. Two video-to-video passes over the whole loop fixed it: the first re-generates the full sequence as one continuous flow, the second runs with a prompt that gives every element something to do, which is where the doves came from. A final pass refines the picture to 864x1536. The loop is 429 frames, just under 18 seconds, and its last frame flows into its first.",
+      "",
+      "## Neopop",
+      "The second loop started as a question: what would the same keyframes look like with a neo-pop, melancholic mood? A restyle was not enough. It needed new elements and a new story, so only the method was kept.",
+      "",
+      "The colour world is dusty bubblegum pink sinking into plum shadow, powder blue and pastel lilac. A paper face under a beanie becomes a heart balloon, then a mirrorball mushroom, a hood with a galaxy inside it, glass flowers growing from an earbud, a mirror cracking open in a palm, and a bubblegum bubble that pops and starts the loop again.",
+      "",
+      "![The seven Neopop keyframes](assets/projects/neopop-biotechglitch/neopop-stills.webp)",
+      "",
+      "This one was built differently in the edit. Instead of regenerating the whole loop, the seven clips were joined one at a time with retiming, stabilising and digital push-ins across each join, then interpolated to 60 fps with GIMM-VFI. The final runs 2,438 frames, a little over 40 seconds.",
+      "",
+      "## Sound",
+      "Neither loop uses library sound. BioTechGlitch has a drone bed and sound design from Stable Audio 3, mixed with the audio MiniMax H3 generates alongside its picture. Neopop has a Stable Audio 3 music loop cut to the exact length of the picture, 135 generated foley cues placed against the motion, and one gum pop made with LTX-2.3 Foley."
+    ]
+  },
+  {
     "slug": "polar-bear-walk",
     "title": "Polar Bear Walk",
     "year": "2026",

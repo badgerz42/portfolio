@@ -1,9 +1,19 @@
 {
-  "duration": 28.875,
+  "duration": 46.833,
   "shots": [
     {
       "start": 0.0,
-      "end": 3.0,
+      "end": 3.5,
+      "slug": "rewind-fish",
+      "title": "Rewind - Disco Fish",
+      "tools": [
+        "MiniMax H3",
+        "FlashVSR"
+      ]
+    },
+    {
+      "start": 3.5,
+      "end": 6.5,
       "slug": "polar-bear-walk",
       "title": "Polar Bear Walk",
       "tools": [
@@ -13,8 +23,8 @@
       ]
     },
     {
-      "start": 3.0,
-      "end": 5.25,
+      "start": 6.5,
+      "end": 8.75,
       "slug": "f1r-live-video",
       "title": "F1R - Fugi Live",
       "tools": [
@@ -23,8 +33,28 @@
       ]
     },
     {
-      "start": 5.25,
-      "end": 5.75,
+      "start": 8.75,
+      "end": 12.0,
+      "slug": "rewind-fish",
+      "title": "Rewind - Disco Fish",
+      "tools": [
+        "MiniMax H3",
+        "FlashVSR"
+      ]
+    },
+    {
+      "start": 12.0,
+      "end": 14.0,
+      "slug": "biotechglitch-neopop",
+      "title": "BioTechGlitch + Neopop",
+      "tools": [
+        "MiniMax H3",
+        "Stable Audio 3"
+      ]
+    },
+    {
+      "start": 14.0,
+      "end": 15.0,
       "slug": "dark-forest",
       "title": "Dark Forest",
       "tools": [
@@ -34,18 +64,8 @@
       ]
     },
     {
-      "start": 5.75,
-      "end": 6.25,
-      "slug": "night-of-the-living-dead-ltx-contest",
-      "title": "Night of the Living Dead - LTX-2 Contest",
-      "tools": [
-        "ComfyUI",
-        "LTX-2"
-      ]
-    },
-    {
-      "start": 6.25,
-      "end": 6.875,
+      "start": 15.0,
+      "end": 16.0,
       "slug": "daft-punk-cover-art",
       "title": "Daft Punk cover art",
       "tools": [
@@ -54,8 +74,8 @@
       ]
     },
     {
-      "start": 6.875,
-      "end": 10.125,
+      "start": 16.0,
+      "end": 19.25,
       "slug": "dark-forest",
       "title": "Dark Forest",
       "tools": [
@@ -65,18 +85,48 @@
       ]
     },
     {
-      "start": 10.125,
-      "end": 15.625,
-      "slug": "night-of-the-living-dead-ltx-contest",
-      "title": "Night of the Living Dead - LTX-2 Contest",
+      "start": 19.25,
+      "end": 22.5,
+      "slug": "biotechglitch-neopop",
+      "title": "BioTechGlitch + Neopop",
       "tools": [
-        "ComfyUI",
-        "LTX-2"
+        "MiniMax H3",
+        "Stable Audio 3"
       ]
     },
     {
-      "start": 15.625,
-      "end": 16.125,
+      "start": 22.5,
+      "end": 25.75,
+      "slug": "rewind-fish",
+      "title": "Rewind - Disco Fish",
+      "tools": [
+        "MiniMax H3",
+        "FlashVSR"
+      ]
+    },
+    {
+      "start": 25.75,
+      "end": 28.75,
+      "slug": "biotechglitch-neopop",
+      "title": "BioTechGlitch + Neopop",
+      "tools": [
+        "MiniMax H3",
+        "Stable Audio 3"
+      ]
+    },
+    {
+      "start": 28.75,
+      "end": 29.75,
+      "slug": "rewind-fish",
+      "title": "Rewind - Disco Fish",
+      "tools": [
+        "MiniMax H3",
+        "FlashVSR"
+      ]
+    },
+    {
+      "start": 29.75,
+      "end": 30.75,
       "slug": "trips",
       "title": "Trips",
       "tools": [
@@ -85,8 +135,8 @@
       ]
     },
     {
-      "start": 16.125,
-      "end": 16.625,
+      "start": 30.75,
+      "end": 31.75,
       "slug": "cat-walkman",
       "title": "Cat Walkman",
       "tools": [
@@ -95,18 +145,8 @@
       ]
     },
     {
-      "start": 16.625,
-      "end": 19.625,
-      "slug": "night-of-the-living-dead-ltx-contest",
-      "title": "Night of the Living Dead - LTX-2 Contest",
-      "tools": [
-        "ComfyUI",
-        "LTX-2"
-      ]
-    },
-    {
-      "start": 19.625,
-      "end": 20.875,
+      "start": 31.75,
+      "end": 33.0,
       "slug": "daft-punk-cover-art",
       "title": "Daft Punk cover art",
       "tools": [
@@ -115,8 +155,8 @@
       ]
     },
     {
-      "start": 20.875,
-      "end": 23.375,
+      "start": 33.0,
+      "end": 35.5,
       "slug": "cat-walkman",
       "title": "Cat Walkman",
       "tools": [
@@ -125,8 +165,8 @@
       ]
     },
     {
-      "start": 23.375,
-      "end": 24.125,
+      "start": 35.5,
+      "end": 36.5,
       "slug": "trips",
       "title": "Trips",
       "tools": [
@@ -135,8 +175,18 @@
       ]
     },
     {
-      "start": 24.125,
-      "end": 27.125,
+      "start": 36.5,
+      "end": 39.5,
+      "slug": "rewind-fish",
+      "title": "Rewind - Disco Fish",
+      "tools": [
+        "MiniMax H3",
+        "FlashVSR"
+      ]
+    },
+    {
+      "start": 39.5,
+      "end": 42.5,
       "slug": "fugi-visualizer",
       "title": "F1R - Fugi Visualizer",
       "tools": [
@@ -145,8 +195,18 @@
       ]
     },
     {
-      "start": 27.125,
-      "end": 28.875,
+      "start": 42.5,
+      "end": 45.083,
+      "slug": "rewind-fish",
+      "title": "Rewind - Disco Fish",
+      "tools": [
+        "MiniMax H3",
+        "FlashVSR"
+      ]
+    },
+    {
+      "start": 45.083,
+      "end": 46.833,
       "slug": "dark-forest",
       "title": "Dark Forest",
       "tools": [

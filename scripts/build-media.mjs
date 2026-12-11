@@ -27,6 +27,11 @@ const FUGI = 'assets/projects/fugi-visualizer';
 const F1R_LIVE = 'assets/projects/f1r-live-video/f1r-live-final.mp4';
 const DARK_FOREST = 'assets/projects/dark-forest/dark-forest-final.mp4';
 const POLAR_BEAR = 'assets/projects/polar-bear-walk/polar-bear-final.mp4';
+const REWIND = 'assets/projects/rewind-fish/rewind-final.mp4';
+const FISH_MAN = 'assets/projects/rewind-fish/fish-man-disco-edit.mp4';
+const NEOPOP = 'assets/projects/neopop-biotechglitch/neopop-loop.mp4';
+const BIOTECHGLITCH = 'assets/projects/neopop-biotechglitch/biotechglitch-loop.mp4';
+// The four above are 9:16; `focus.y` picks the band of the frame a landscape crop keeps.
 const DARK_FOREST_INK = 'assets/projects/dark-forest/look-dev-ink-edit.mp4';
 
 function run(cmd, args) {
@@ -122,6 +127,8 @@ const gallerySlides = (project, count = 4) => {
 };
 
 const customLoops = {
+  'rewind-fish': [{ clip: REWIND, start: 5.5, duration: 2.5, focus: { x: 0.5, y: 0.42, zoom: 1 } }, { clip: REWIND, start: 62.5, duration: 2, focus: { x: 0.5, y: 0.28, zoom: 1 } }],
+  'biotechglitch-neopop': [{ clip: BIOTECHGLITCH, start: 1.6, duration: 2.2, focus: { x: 0.5, y: 0.36, zoom: 1 } }, { clip: NEOPOP, start: 21.5, duration: 2.3, focus: { x: 0.5, y: 0.41, zoom: 1 } }],
   'polar-bear-walk': [{ clip: POLAR_BEAR, start: 2, duration: 4.5 }],
   'f1r-live-video': [{ clip: F1R_LIVE, start: 158, duration: 4.5 }],
   'dark-forest': [{ clip: DARK_FOREST, start: 9, duration: 4.5 }],
@@ -141,21 +148,21 @@ const coverOf = (slug) => projects.find((project) => project.slug === slug)?.cov
 // `slug` ties each shot to its project so the site can caption what's on screen (reel.json).
 const reel = [
   // Only recent work: 2025-2026, plus Trips (2024).
+  { slug: 'rewind-fish', tools: ['MiniMax H3', 'FlashVSR'], clip: REWIND, start: 5.5, duration: 2, focus: { x: 0.5, y: 0.42, zoom: 1 } },
   { slug: 'polar-bear-walk', tools: ['MiniMax H3', 'Blender', 'LTX-2.5'], clip: POLAR_BEAR, start: 3, duration: 2 },
   { slug: 'f1r-live-video', tools: ['LTX-2.3', 'Pi3X point cloud'], clip: F1R_LIVE, start: 149, duration: 1.8 },
-  { slug: 'night-of-the-living-dead-ltx-contest', clip: NOTLD, start: 30.4, duration: 1.8 },
   // Reframed so the boy and his lantern sit in the middle of the hero's open area, clear of the title.
   { slug: 'dark-forest', tools: ['Hunyuan3D', 'Kimodo', 'Blender'], clip: DARK_FOREST, start: 10, duration: 1.8, focus: { x: 0.35, y: 0.6, zoom: 1.65, at: 0.58, atSmall: 0.5 } },
+  { slug: 'biotechglitch-neopop', tools: ['MiniMax H3', 'Stable Audio 3'], clip: BIOTECHGLITCH, start: 1.6, duration: 1.6, focus: { x: 0.5, y: 0.36, zoom: 1 } },
   { slug: 'daft-punk-cover-art', still: coverOf('daft-punk-cover-art'), duration: 1.4 },
-  { slug: 'night-of-the-living-dead-ltx-contest', clip: NOTLD, start: 66, duration: 1.8 },
+  { slug: 'rewind-fish', tools: ['Ideogram 4.6', 'MiniMax H3'], clip: FISH_MAN, start: 5.2, duration: 1.6, focus: { x: 0.5, y: 0.36, zoom: 1 } },
   { slug: 'f1r-live-video', tools: ['LTX-2.3', 'Pi3X point cloud'], clip: F1R_LIVE, start: 166, duration: 1.8 },
   { slug: 'dark-forest', tools: ['MiniMax H3', 'DepthCrafter'], clip: DARK_FOREST_INK, start: 12, duration: 1.5 },
   { slug: 'cat-walkman', still: coverOf('cat-walkman'), duration: 1.4 },
+  { slug: 'biotechglitch-neopop', tools: ['MiniMax H3', 'GIMM-VFI'], clip: NEOPOP, start: 21.5, duration: 1.6, focus: { x: 0.5, y: 0.41, zoom: 1 } },
   { slug: 'trips', tools: ['Flux', 'Runway'], still: 'assets/artstation/trips/04-vlx-maftei-landscapes-04.jpg', duration: 1.5 },
-  { slug: 'night-of-the-living-dead-ltx-contest', clip: NOTLD, start: 20, duration: 1.6 },
   { slug: 'fugi-visualizer', tools: ['Codex', 'WebGL'], still: `${FUGI}/f1r-character-glitch.png`, duration: 1.4 },
   { slug: 'f1r-live-video', tools: ['LTX-2.3', 'Pi3X point cloud'], clip: F1R_LIVE, start: 184, duration: 1.6 },
-  { slug: 'night-of-the-living-dead-ltx-contest', clip: NOTLD, start: 100, duration: 2 },
   { slug: 'trips', tools: ['Flux', 'Runway'], still: 'assets/artstation/trips/07-vlx-maftei-landscapes-07.jpg', duration: 1.5 },
   { slug: 'fugi-visualizer', tools: ['Codex', 'WebGL'], still: `${FUGI}/reference-tongue-in.png`, duration: 1.4 }
 ];
