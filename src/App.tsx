@@ -1,3 +1,7 @@
+import {HomeField} from "./components/HomeField";
+import {WordSignal} from "./components/WordSignal";
+import {Portrait} from "./components/Portrait";
+import {Signature} from "./components/Signature";
 import {SignalProvider,DebugSwitch} from './components/SignalLayer'
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArticleIndex } from './components/ArticleIndex';
@@ -165,6 +169,7 @@ function SiteNav({ activeSection }: { activeSection?: HomeSection }) {
   return (
     <header className={`site-nav${isScrolled ? ' site-nav--scrolled' : ''}${isMenuOpen ? ' site-nav--open' : ''}`}>
       <a className="site-nav__brand" href={homeHref}>
+        <Signature/>
         <span>VLAD MAFTEI<i className="prompt-caret">_</i></span>
         <small><b>VFX</b><b>/</b><b>3D</b><b>/</b><b>AI</b></small>
       </a>
@@ -294,6 +299,7 @@ function HomePage() {
 
   return (
     <>
+      <HomeField />
       <SiteNav activeSection={activeSection} />
 
       <section className="hero" ref={heroRef} aria-labelledby="hero-title">
@@ -378,6 +384,7 @@ function HomePage() {
       ) : null}
 
       <section id="about" className="pages-section about-section" aria-labelledby="about-title">
+        <div className="profile-lead"><Portrait/>
         <SectionHeader eyebrow="ABOUT" titleId="about-title" title="Artist profile">
           <p>
             3D generalist from Bucharest working across VFX, product CGI, digital humans, procedural motion and
@@ -385,6 +392,7 @@ function HomePage() {
             solving meet. <a href={pageHref('about')}>Full profile -&gt;</a>
           </p>
         </SectionHeader>
+        </div>
         <dl className="profile-facts">
           {profileFacts.map((group) => (
             <div key={group.label} data-reveal>
@@ -475,6 +483,7 @@ export function App() {
 
   return (
     <SignalProvider><main className="site-shell">
+      <WordSignal />
       <div className="crt-overlay" aria-hidden="true" />
       {route.type === 'article' && article ? <ContentPage document={article} /> : null}
       {route.type === 'page' && page ? <ContentPage document={page} /> : null}

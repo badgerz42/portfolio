@@ -479,3 +479,29 @@
     gap: 4px;
   }
 }
+.rail-home {
+  flex: none;
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.35rem;
+  padding-inline: 0.8rem;
+  background: #020303ed;
+  color: var(--signal);
+  border: 1px solid var(--line);
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: pre;
+}
+.rail-home:is(:hover, :focus-visible) {
+  color: #020303;
+  background: var(--signal);
+}
+@media (max-width: 760px) {
+  .rail-home {
+    min-height: 2.2rem;
+    padding-inline: 0.65rem;
+    font-size: 11px;
+  }
+}

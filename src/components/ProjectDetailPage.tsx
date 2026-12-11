@@ -1,5 +1,5 @@
 import { DebugSwitch, ClipReadout } from './SignalLayer';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AsciiBunny } from './AsciiBunny';
 import type { PortfolioProject } from '../data/projects';
 import { assetPath } from '../utils/assetPath';
@@ -102,6 +102,15 @@ export function ProjectDetailPage({
   previousProject?: PortfolioProject;
   nextProject?: PortfolioProject;
 }) {
+  const nav = useRef<HTMLElement>(null);
+  const [showHome, setShowHome] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowHome(entry.boundingClientRect.bottom < 1);
+    });
+    observer.observe(nav.current!);
+    return () => observer.disconnect();
+  }, []);
   const [isTextHidden, setIsTextHidden] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
   const gallery = project.gallery?.length ? project.gallery : [project.cover];
@@ -188,7 +197,7 @@ export function ProjectDetailPage({
     <article
       className={`content-page project-detail-page${isArticleLayout ? ' project-detail-page--article' : ''}${isTextHidden ? ' project-detail-page--text-hidden' : ''}`}
     >
-      <nav className="content-nav" aria-label="Project navigation">
+      <nav ref={nav} className="content-nav" aria-label="Project navigation">
         <a href={homeHref}>&lt; HOME</a>
         <span className="content-nav__sep" aria-hidden="true">
           /
@@ -208,11 +217,15 @@ export function ProjectDetailPage({
       </nav>
 
       <div className="project-utility-rail">
-        <span className="route-label">
-          <b>./</b>
-          {slug}
-          <i>_</i>
-        </span>
+        {showHome ? (
+          <a className="rail-home" href={homeHref}>&lt; Home</a>
+        ) : (
+          <span className="route-label">
+            <b>./</b>
+            {slug}
+            <i>_</i>
+          </span>
+        )}
         <div className="project-view-tools" aria-label="Project view controls">
           <button
             type="button"

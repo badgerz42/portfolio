@@ -1,3 +1,4 @@
+import {Portrait} from "./Portrait";
 import {DebugSwitch} from './SignalLayer'
 import { useState } from 'react';
 import type { ContentDocument } from '../data/content';
@@ -52,6 +53,7 @@ export function ContentPage({ document }: { document: ContentDocument }) {
         <a href={homeSectionHref('work')}>WORK</a>
       <DebugSwitch/></nav>
 
+      {document.slug === "about" && <Portrait/>}
       <header className={`content-hero content-dossier-hero content-dossier-hero--${document.kind}`}>
         <p className="eyebrow">_{document.kind === 'article' ? 'ARTICLE DOSSIER' : 'PAGE DOSSIER'}</p>
         <div className="project-title-shell content-title-shell">

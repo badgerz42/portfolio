@@ -1,5 +1,6 @@
+import { WorkNetwork, ProfileLock, DepthPrint } from './WorkNetwork';
 import {assetPath} from '../utils/assetPath'
-import {TileLayer} from './SignalLayer'
+import {TileLayer,useDebug} from './SignalLayer'
 import { useEffect, useRef, useState } from 'react';
 import type { PortfolioProject, ProjectKind } from '../data/projects';
 import { projectHref } from '../utils/routes';
@@ -92,6 +93,7 @@ function WorkTile({ project, index, count, immediate }: { project: PortfolioProj
   const tile = tileAt(index, count);
   const lead = tile === 'lead';
   const badges = projectBadges(project);
+  const debug=useDebug();
 
   return (
     <article
@@ -113,6 +115,8 @@ function WorkTile({ project, index, count, immediate }: { project: PortfolioProj
             focus={project.coverFocus}
           />
           <HoverLoop slug={slug} active={active} /><TileLayer project={project} hover={active}/>
+          {debug && <DepthPrint/>}
+          <ProfileLock slug={slug} hover={active} />
         </div>
         {badges.length > 0 ? (
           <div className="work-tile__badges" aria-hidden="true">
@@ -264,6 +268,7 @@ export function WorkShowcase({ featured, archive }: { featured: PortfolioProject
 
       {visibleFeatured.length > 0 ? (
         <div className="work-bento" key={filter}>
+          <WorkNetwork projects={visibleFeatured} />
           {visibleFeatured.map((project, index) => (
             <WorkTile
               project={project}

@@ -1,3 +1,4 @@
+import { SoundSwitch } from './SoundSwitch';
 import {
   useEffect,
   useRef,
@@ -13,20 +14,24 @@ import { assetPath } from '../utils/assetPath';
 import type { PortfolioProject } from '../data/projects';
 
 const Debug = createContext({ active: false, toggle: () => {} });
+export const useDebug = () => useContext(Debug).active;
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function DebugSwitch() {
   const { active, toggle } = useContext(Debug);
   return (
-    <button
-      className="debug-switch"
-      onClick={toggle}
-      aria-pressed={active}
-      aria-label="Toggle debug mode"
-      title="Toggle debug mode [D]"
-    >
-      <span>{active ? 'Debug on' : 'Debug'}</span>
-      <b>{active ? '×' : 'D'}</b>
-    </button>
+    <div className="nav-tools">
+      <SoundSwitch />
+      <button
+        className="debug-switch"
+        onClick={toggle}
+        aria-pressed={active}
+        aria-label="Toggle debug mode"
+        title="Toggle debug mode [D]"
+      >
+        <span>{active ? 'Debug on' : 'Debug'}</span>
+        <b>{active ? '×' : 'D'}</b>
+      </button>
+    </div>
   );
 }
 export function SignalProvider({ children }: { children: ReactNode }) {
@@ -368,7 +373,7 @@ export function TileLayer({
             style={{ objectPosition: project.coverFocus }}
           />
           <span className="depth-note">
-            Z / EST.　{project.tools?.slice(0, 3).join(' · ') || project.role}
+            <span className="depth-label">Z / EST.　</span>{project.tools?.slice(0, 3).join(' · ') || project.role}
           </span>
         </>
       )}

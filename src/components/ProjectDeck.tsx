@@ -1,3 +1,6 @@
+import { BearTrace } from './BearTrace';
+import { MixReadout } from './MixReadout';
+import './fingerprints.css';
 import { AsciiBunny } from './AsciiBunny';
 import { Relay } from './Relay';
 import { PointStudy } from './PointStudy';
@@ -30,6 +33,11 @@ export function ProjectDeck({
   open: (src: string) => void;
 }) {
   const slug = project.slug!;
+  const disco = slug === 'rewind-fish',
+    bear = slug === 'polar-bear-walk',
+    fugi = slug === 'f1r-live-video',
+    undead = slug === 'night-of-the-living-dead-ltx-contest';
+  const [trace, traceGait] = useState(false);
   const [points, projectDepth] = useState(false);
   const clips = project.videos?.filter(hasStrip) ?? [];
   const [track, select] = useState(0),
@@ -96,7 +104,11 @@ export function ProjectDeck({
   const current = images[still] || images[0];
   const number = hover ?? frame;
   return (
-    <section className="deck" aria-label={project.title + ' media'}>
+    <section
+      className="deck"
+      data-project={slug}
+      aria-label={project.title + ' media'}
+    >
       {project.slug === 'night-of-the-living-dead-ltx-contest' ? (
         <AsciiBunny variant="zombie" />
       ) : null}
@@ -122,6 +134,7 @@ export function ProjectDeck({
                 e.currentTarget.currentTime = position.current;
               }}
             />
+            {bear && trace && <BearTrace frame={frame} />}
             <ClipReadout />
           </>
         ) : (
@@ -179,6 +192,35 @@ export function ProjectDeck({
               </span>{' '}
               <b>/ {time(Math.round(total / fps))}</b>
             </div>
+            {disco && (
+              <MixReadout
+                disco
+                frame={frame}
+                total={total}
+                fps={fps}
+                loaded={loaded}
+                jump={jump}
+              />
+            )}
+            {bear && (
+              <button
+                className="gait-switch"
+                aria-pressed={trace}
+                title="Illustrated motion study from the final shot"
+                onClick={() => {
+                  traceGait(!trace);
+                  if (!loaded) jump(0);
+                }}
+              >
+                <i />
+                Gait trace
+              </button>
+            )}
+            {undead && (
+              <span className="reel-counter" aria-hidden="true">
+                −{time(Math.ceil((total - number) / fps))}
+              </span>
+            )}
             {clips.length > 1 && (
               <select
                 aria-label="Select film"
@@ -220,6 +262,7 @@ export function ProjectDeck({
                 </button>
                 <button
                   onClick={() => {
+                    traceGait(false);
                     load(false);
                     update(0);
                   }}
@@ -231,6 +274,16 @@ export function ProjectDeck({
               <span className="choose-shot">↓ Pick a shot</span>
             )}
           </div>
+          {fugi && (
+            <MixReadout
+              disco={false}
+              frame={frame}
+              total={total}
+              fps={fps}
+              loaded={loaded}
+              jump={jump}
+            />
+          )}
           <div className="shots" onPointerLeave={() => inspect(null)}>
             {strip.frames.map((f, i) => (
               <button
