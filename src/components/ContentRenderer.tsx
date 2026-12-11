@@ -64,6 +64,8 @@ function localVideoPoster(url: string): string {
 
 function ContentVideo({ title, url }: { title: string; url: string }) {
   const [isLoaded, setIsLoaded] = useState(false);
+  // 9:16 clips stay inside the 16:9 frame their poster used instead of growing to their own height.
+  const [isPortrait, setIsPortrait] = useState(false);
   const isLocal = isLocalVideoUrl(url);
   const poster = isLocal ? localVideoPoster(url) : undefined;
   // Wide comparison strips take their own shape instead of sitting letterboxed in the default frame.
@@ -81,7 +83,15 @@ function ContentVideo({ title, url }: { title: string; url: string }) {
           <span>PLAY</span>
         </button>
       ) : isLocal ? (
-        <video src={assetPath(url)} poster={assetPath(poster!)} controls autoPlay preload="metadata" />
+        <video
+          src={assetPath(url)}
+          poster={assetPath(poster!)}
+          controls
+          autoPlay
+          preload="metadata"
+          className={isPortrait ? 'is-portrait' : undefined}
+          onLoadedMetadata={(event) => setIsPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth)}
+        />
       ) : (
         <iframe
           src={toEmbedUrl(url)}

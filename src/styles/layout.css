@@ -1419,6 +1419,11 @@ button,
   object-fit: contain;
 }
 
+.project-detail-page--article .project-video video.is-portrait,
+.project-detail-page--article .content-video video.is-portrait {
+  aspect-ratio: 16 / 9;
+}
+
 .project-detail-page--article .project-breakdown .content-image img {
   display: block;
   max-height: 82vh;

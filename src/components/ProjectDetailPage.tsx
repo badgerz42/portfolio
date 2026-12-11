@@ -17,6 +17,8 @@ type ProjectVideoData = NonNullable<PortfolioProject['videos']>[number];
 
 function ProjectVideo({ projectTitle, video, index }: { projectTitle: string; video: ProjectVideoData; index: number }) {
   const [isLoaded, setIsLoaded] = useState(false);
+  // 9:16 films stay inside the 16:9 frame their poster used instead of growing to their own height.
+  const [isPortrait, setIsPortrait] = useState(false);
   const isLocal = /\.(mp4|webm|mov)(\?|#|$)/i.test(video.url) || video.url.startsWith('assets/');
   const title = video.title ?? `${projectTitle} video ${index + 1}`;
 
@@ -34,6 +36,8 @@ function ProjectVideo({ projectTitle, video, index }: { projectTitle: string; vi
           controls
           autoPlay
           preload="metadata"
+          className={isPortrait ? 'is-portrait' : undefined}
+          onLoadedMetadata={(event) => setIsPortrait(event.currentTarget.videoHeight > event.currentTarget.videoWidth)}
         />
       ) : (
         <iframe
